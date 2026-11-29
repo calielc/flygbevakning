@@ -21,7 +21,7 @@ from .const import (
     AENA_URL, AVINOR_URL, BEFORE_LANDING, BOARD, CACHE, CONF_AIRPORT, CONF_AIRPORT_NAME, CONF_BAGGAGE,
     CONF_AIRPORT_COORDS, CONF_CALENDARS, CONF_CATEGORIES, CONF_FR24, CONF_LEAVE_LEAD, CONF_ORIGIN, CONF_PICKUP_MARGIN,
     NOMINATIM, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
-    CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
+    CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, QUIET_ETA_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
     FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
 )
@@ -267,6 +267,9 @@ class Watcher:
             if new["gate_status"] and new["gate_status"] != old.get("gate_status"):
                 out.append(("gate", new["gate_status"]))
         else:
+            # The gate at home is only for the log (it rarely matters to whoever picks up).
+            if new.get("gate") and new["gate"] != old.get("gate"):
+                out.append(("quiet", f"{self._t('gate', gate=new['gate'])} – {self.home_name}" + self._prev(old.get("gate"))))
             if new["bagageband"] and new["bagageband"] != old.get("bagageband"):
                 out.append(("baggage", self._t("belt", belt=new["bagageband"])))
             if new["forsta_vaskan"] and not old.get("forsta_vaskan"):
@@ -606,6 +609,11 @@ class Watcher:
             if fl is None:
                 return
             new = parse_fr24(fl, f["typ"])
+        if f["typ"] == "arrivals" and not new.get("gate"):
+            # Arlanda's board often publishes the arrival gate late; Flightradar24 usually knows it hours earlier.
+            fl24 = self.fr24_flight(f["nummer"])
+            if fl24 and fl24.get("airport_destination_gate"):
+                new["gate"] = str(fl24["airport_destination_gate"])
         # Compare with what has already been reported (also by the baggage watcher): no double notifications.
         seen = dict(f["senast"]) if f.get("senast") else None
         sent = f.setdefault("meddelat", {})
@@ -617,6 +625,7 @@ class Watcher:
         for k in ("bagageband", "gate", "gate_status", "forsta_vaskan"):
             if new.get(k):
                 sent[k] = new[k]
+        lines += self._quiet_eta(f, new, lines)
         first = f.get("senast") is None
         f["senast"] = new
         f["uppdaterad"] = now.isoformat()
@@ -633,6 +642,23 @@ class Watcher:
                 lines.append(("reminder", self._t("lands_in", min=round(left.total_seconds() / 60), time=_hm(land)) + term))
         if lines:
             await self._log_and_notify(f, lines, now)
+
+    def _quiet_eta(self, f: dict, new: dict, lines: list[Line]) -> list[Line]:
+        """Log changes of the estimate that are too small to notify about, so the log keeps up with the flight."""
+        est, sched = _utc(new["beraknad"]), _utc(new["planerad"])
+        if not est or not sched or new["faktisk"]:
+            return []
+        logged = _utc(f.get("loggad_eta"))
+        f["loggad_eta"] = new["beraknad"]
+        if any(cat == "delay" for cat, _ in lines) or logged is None:
+            return []
+        if abs((est - logged).total_seconds()) < QUIET_ETA_MIN * 60:
+            f["loggad_eta"] = logged.isoformat()  # measure from what the log last said, so slow drifts add up
+            return []
+        diff = round((est - sched).total_seconds() / 60)
+        sign = "+" if diff > 0 else "−" if diff < 0 else "±"
+        word = self._t("word_departure" if f["typ"] == "departures" else "word_landing")
+        return [("quiet", self._t("new_est", word=word, est=_hm(est), sched=_hm(sched), diff=f"{sign}{abs(diff)}"))]
 
     def _intro(self, f: dict, new: dict) -> str:
         sched = _utc(new["planerad"]) or dt_util.parse_datetime(f["planerad_lokal"])

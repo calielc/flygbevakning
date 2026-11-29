@@ -23,6 +23,7 @@ FLIGHT_RE = re.compile(r"^[A-Z0-9]{2}\d{1,4}[A-Z]?$")
 WATCH_BEFORE = dt.timedelta(hours=24)  # start watching this long before
 WATCH_AFTER = dt.timedelta(hours=4)  # stop this long after the scheduled time
 DELAY_NOTIFY_MIN = 10  # a new estimate this far off = notification
+QUIET_ETA_MIN = 3  # smaller changes of the estimate are written to the flight's log without a notification
 CACHE = dt.timedelta(minutes=4)
 BEFORE_LANDING = dt.timedelta(hours=1)
 MAX_BYTES = 15 * 1024 * 1024
