@@ -7,7 +7,6 @@ import json
 import logging
 import re
 from typing import Any
-from zoneinfo import ZoneInfo
 
 import aiohttp
 
@@ -46,6 +45,7 @@ class Watcher:
         self.flights: dict[str, dict] = {}  # key "QR168_2026-11-12_departures"
         self._cache: dict[tuple[str, str], tuple[dt.datetime, list]] = {}
         self._airport_xy: tuple[float, float] | None = None
+        self._zones: dict[str, dt.tzinfo] = {}  # resolved in async_load, so no disk I/O on the event loop
 
     # ---- helpers
     @property
@@ -75,6 +75,13 @@ class Watcher:
 
     async def async_load(self) -> None:
         self.flights = (await self.store.async_load()) or {}
+        for name in {info["tz"] for info in REMOTE.values()}:
+            zone = await dt_util.async_get_time_zone(name)
+            if zone:
+                self._zones[name] = zone
+
+    def _zone(self, apt: str) -> dt.tzinfo:
+        return self._zones.get(REMOTE[apt]["tz"]) or dt_util.get_default_time_zone()
 
     def _save(self) -> None:
         self.store.async_delay_save(lambda: self.flights, 5)
@@ -469,7 +476,7 @@ class Watcher:
         if not t:
             return None
         info = REMOTE[apt]
-        return self._t("local_time", time=t.astimezone(ZoneInfo(info["tz"])).strftime("%H:%M"), name=info["namn"])
+        return self._t("local_time", time=t.astimezone(self._zone(apt)).strftime("%H:%M"), name=info["namn"])
 
     def remote_lines(self, n: dict, kind: str, old: dict, apt: str) -> list[Line]:
         name = REMOTE[apt]["namn"]
@@ -498,7 +505,7 @@ class Watcher:
         if f.get("andra_lokal"):
             try:
                 naive = dt.datetime.strptime(f["andra_lokal"], "%Y-%m-%d %H:%M")
-                return naive.replace(tzinfo=ZoneInfo(REMOTE[apt]["tz"]))
+                return naive.replace(tzinfo=self._zone(apt))
             except (ValueError, KeyError):
                 pass
         fl = self.fr24_flight(f["nummer"])
@@ -532,7 +539,7 @@ class Watcher:
             old["klar"] = True
             return []
         kind = "departures" if f["typ"] == "arrivals" else "arrivals"
-        day = mid.astimezone(ZoneInfo(REMOTE[apt]["tz"]))
+        day = mid.astimezone(self._zone(apt))
         try:
             rows = await self._remote_rows(apt, kind, f["nummer"], day)
         except Exception as err:  # noqa: BLE001
