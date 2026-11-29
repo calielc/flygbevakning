@@ -209,8 +209,10 @@ class Watcher:
         if ev == "left_gate":
             return ("progress", self._t("fr_left_gate", org=org))
         if ev == "took_off":
-            dep = _epoch(data.get("time_real_departure"))
-            txt = self._t("fr_took_off", org=org) + (f" {_hm(dep)}" if dep else "")
+            # When the event fires, FR24's "real departure" can still be the off-block time from the gate,
+            # so the event itself is the best take-off time.
+            dep = dt_util.utcnow()
+            txt = self._t("fr_took_off", org=org) + f" {_hm(dep)}"
             return ("progress", txt + (self._t("fr_eta", time=_hm(eta), dst=dst) if eta else ""))
         if ev == "landed":
             if kind == "arrivals" and self._swedavia_full():
