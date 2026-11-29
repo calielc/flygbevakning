@@ -228,6 +228,12 @@ T: dict[str, tuple[str, ...]] = {
                    "Detaljer og booking: {url}", "Tiedot ja varaus: {url}", "Details und Buchung: {url}",
                    "Détails et réservation : {url}", "Detalles y reserva: {url}", "Dettagli e prenotazione: {url}",
                    "Details en boeking: {url}", "Szczegóły i rezerwacja: {url}", "Detalhes e reserva: {url}"),
+    "ev_driver_arr": ("Picked up by: {names}", "Hämtas av: {names}", "Hentes av: {names}", "Hentes af: {names}",
+                      "Hakija: {names}", "Abholung durch: {names}", "Récupéré par : {names}", "Lo recoge: {names}",
+                      "Va a prenderlo: {names}", "Opgehaald door: {names}", "Odbiera: {names}", "Vai buscar: {names}"),
+    "ev_driver_dep": ("Dropped off by: {names}", "Lämnas av: {names}", "Kjøres av: {names}", "Køres af: {names}",
+                      "Viejä: {names}", "Bringt hin: {names}", "Déposé par : {names}", "Lo lleva: {names}",
+                      "Lo accompagna: {names}", "Weggebracht door: {names}", "Odwozi: {names}", "Vai levar: {names}"),
     "marker": ("Flight", "Flyg", "Fly", "Fly", "Lento", "Flug", "Vol", "Vuelo", "Volo", "Vlucht", "Lot", "Voo"),
     "src_upload": ("Source: booking uploaded on the Flights page{by}", "Källa: bokningen som laddades upp på Flyg-sidan{by}",
                    "Kilde: bestillingen lastet opp på Fly-siden{by}", "Kilde: bookingen uploadet på Fly-siden{by}",
@@ -584,6 +590,18 @@ P: dict[str, tuple[str, ...]] = {
                    "Adicionar voo"),
     "who": ("Who is travelling?", "Vem gäller det?", "Hvem gjelder det?", "Hvem gælder det?", "Kuka matkustaa?",
             "Wer reist?", "Qui voyage ?", "¿Quién viaja?", "Chi viaggia?", "Wie reist er?", "Kto leci?", "Quem viaja?"),
+    "who_hint": ("Tap once: travelling ✈️. Tap twice: picks up or drops off 🚗.",
+                 "Tryck en gång: reser ✈️. Två gånger: hämtar eller lämnar 🚗.",
+                 "Trykk én gang: reiser ✈️. To ganger: henter eller kjører 🚗.",
+                 "Tryk én gang: rejser ✈️. To gange: henter eller kører 🚗.",
+                 "Napauta kerran: matkustaa ✈️. Kahdesti: hakee tai vie 🚗.",
+                 "Einmal tippen: reist ✈️. Zweimal: holt ab oder bringt hin 🚗.",
+                 "Un appui : voyage ✈️. Deux appuis : va chercher ou dépose 🚗.",
+                 "Un toque: viaja ✈️. Dos toques: recoge o lleva 🚗.",
+                 "Un tocco: viaggia ✈️. Due tocchi: va a prendere o accompagna 🚗.",
+                 "Eén keer tikken: reist ✈️. Twee keer: haalt op of brengt weg 🚗.",
+                 "Dotknij raz: leci ✈️. Dwa razy: odbiera lub odwozi 🚗.",
+                 "Toque uma vez: viaja ✈️. Duas vezes: vai buscar ou levar 🚗."),
     "flight": ("The flight", "Flyget", "Flyet", "Flyet", "Lento", "Der Flug", "Le vol", "El vuelo", "Il volo",
                "De vlucht", "Lot", "O voo"),
     "hint_input": ("Take a screenshot of the booking, or write e.g. “QR167 from Doha 3 December”.",
@@ -654,6 +672,12 @@ def t(lang: str, key: str, **kw) -> str:
     i = LANGS.index(lang) if lang in LANGS else 0
     text = row[i] if i < len(row) and row[i] else row[0]
     return text.format(**kw) if kw else text
+
+
+def driver_labels() -> list[str]:
+    """ "Picked up by" / "Dropped off by" in every language, as written in the calendar event."""
+    return sorted({row[i].split(":")[0].strip() for k in ("ev_driver_arr", "ev_driver_dep") for row in [T[k]]
+                   for i in range(len(row))}, key=len, reverse=True)
 
 
 def status(lang: str, raw: str | None, key_map: dict[str, str]) -> str | None:

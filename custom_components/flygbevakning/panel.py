@@ -29,7 +29,7 @@ from .const import (
 from .i18n import lang_of, panel_texts, status, t
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.1.4"
+VERSION = "2.2.0"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 
@@ -68,7 +68,8 @@ class ListView(HomeAssistantView):
             s = f.get("senast") or {}
             out.append({
                 "key": f["key"], "nummer": f["nummer"], "typ": f["typ"], "fran": f["fran"], "till": f["till"],
-                "planerad": f["planerad_lokal"], "vem": f.get("vem") or "", "titel": f.get("titel") or "",
+                "planerad": f["planerad_lokal"], "vem": f.get("vem") or "", "skjuts": f.get("skjuts") or [],
+                "titel": f.get("titel") or "",
                 "status": s.get("status"), "beraknad": s.get("beraknad"), "faktisk": s.get("faktisk"),
                 "terminal": s.get("terminal"), "gate": s.get("gate"), "bagageband": s.get("bagageband"),
                 "uppdaterad": f.get("uppdaterad"),
@@ -140,7 +141,7 @@ def _details(hass: HomeAssistant, key: str) -> dict | None:
     code = STATUS_CODE.get(s.get("status_kod") or "")
     bk = hass.data[DOMAIN].get("bookings", {}).get(key) or {}
     return {
-        "key": key, "nummer": f["nummer"], "vem": f.get("vem") or "", "typ": f["typ"],
+        "key": key, "nummer": f["nummer"], "vem": f.get("vem") or "", "skjuts": f.get("skjuts") or [], "typ": f["typ"],
         "fran": f["fran"], "till": f["till"], "planerad_lokal": f["planerad_lokal"],
         "status": s.get("status") or (t(lang, code) if code else None),
         "tider": {"planerad": s.get("planerad") or sched.isoformat(), "beraknad": s.get("beraknad"), "faktisk": s.get("faktisk")},
@@ -315,6 +316,7 @@ class SaveView(HomeAssistantView):
         body = await request.json()
         travelers = list(w.conf.get(CONF_TRAVELERS) or [])
         who = [n for n in travelers if n in (body.get("vem") or [])]
+        drivers = [n for n in travelers if n in (body.get("skjuts") or []) and n not in who]
         if travelers and not who:
             return self.json_message(t(lang, "err_who"), 400)
         cal = _save_calendar(w.conf)
@@ -353,6 +355,9 @@ class SaveView(HomeAssistantView):
                 source = t(lang, "src_upload", by=by)
             else:
                 source = t(lang, "src_manual", by=by)
+            if drivers:
+                kind = "ev_driver_arr" if leg["to"] == w.home else "ev_driver_dep"
+                ev["description"] += "\n" + t(lang, kind, names=", ".join(drivers))
             ev["description"] += "\n" + source
             if FILE_RE.match(fil) and base:
                 ev["description"] += "\n" + t(lang, "ev_details", url=f"{base}/{PANEL_PATH}?f={ev['key']}")

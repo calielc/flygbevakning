@@ -50,6 +50,11 @@ You choose this in the settings, and both options can be combined:
   - A flight belongs to a traveler through the name before the colon in the event title, for example `Anna: …`,
     `Anna & Erik: …` or `All: …`. The Flights page writes this name for you.
   - Pick-up reminders go to everyone chosen *except* the phones of the people on the plane.
+- **Who picks up or drops off (optional).** On the Flights page, tap a name once for *travelling* ✈️ and twice for
+  *picks up / drops off* 🚗. The event gets a line such as `Picked up by: Grandma`, which you can also write
+  yourself. That person follows the flight's notifications, and the "time to leave" reminder for a pick-up goes only to
+  them. If they have no phone in Home Assistant, it goes to the phones for every flight, with their name, so someone
+  can call them. The driving time is still counted from your home zone.
 
 ## Data sources (all free, no API keys)
 

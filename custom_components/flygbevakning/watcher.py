@@ -25,7 +25,7 @@ from .const import (
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
 )
 from . import live as live_activity
-from .i18n import lang_of, status, t
+from .i18n import driver_labels, lang_of, status, t
 from .sources import (
     _epoch, _hm, _num, _utc, candidates, find_on_board, norm_aena, norm_dxb, norm_hamad, norm_kef, parse_avinor,
     parse_flight, parse_fr24, parse_fra, parse_lgw, parse_ltn, parse_saw,
@@ -115,9 +115,10 @@ class Watcher:
                 h, mi = map(int, hhmm.split(":"))
                 sched = dt_util.start_of_local_day(dt.date.fromisoformat(day)).replace(hour=h, minute=mi)
                 who = (ev.summary or "").split(":", 1)[0].strip() if ":" in (ev.summary or "") else ""
+                drivers = self._drivers_in(ev.description or "")
                 f = self.flights.setdefault(key, {"senast": None, "notiser": []})
                 f.update(nummer=num, fran=src, till=dst, datum=day, typ=kind, planerad_lokal=sched.isoformat(),
-                         titel=ev.summary, vem=who, kalender=eid,
+                         titel=ev.summary, vem=who, kalender=eid, skjuts=drivers,
                          andra_lokal=f"{o_day} {o_hhmm}" if o_day and o_hhmm else f.get("andra_lokal"))
         # Forget flights that are no longer in the calendar and have passed.
         for key in list(self.flights):
@@ -773,6 +774,17 @@ class Watcher:
             mine = self._phones_of(on_board)
             others = self._phones_of([n for n in self.conf.get(CONF_TRAVELERS) or [] if n not in on_board])
             phones = [p for p in [*(self.conf.get(CONF_NOTIFY_ALL) or []), *sorted(others)] if p not in mine]
+        drivers = [n for n in f.get("skjuts") or [] if n not in on_board]
+        if drivers:
+            # Someone was chosen to drive. Departures: everyone already gets it (recipients include the driver).
+            # Pick-ups: only the driver; if one of them has no phone here, the phones for all flights get it with
+            # their name, so someone can call them.
+            text = "🚗 " + " & ".join(drivers) + ": " + text
+        if drivers and f["typ"] == "arrivals":
+            mine = self._phones_of(on_board)
+            phones = sorted(self._phones_of(drivers))
+            if any(not (self.conf.get(CONF_TRAVELER_NOTIFY) or {}).get(n) for n in drivers):
+                phones += [p for p in self.conf.get(CONF_NOTIFY_ALL) or [] if p not in mine]
         if now >= leave:
             text += " " + self._t("leave_now")
         f["notiser"] = (f.get("notiser") or [])[-20:] + [{"tid": now.isoformat(), "text": [text], "kalla": "leave"}]
@@ -801,10 +813,20 @@ class Watcher:
             return travelers
         return [p for p in travelers if p.casefold() in parts]
 
+    def _drivers_in(self, description: str) -> list[str]:
+        """Travelers named on a "Picked up by: …" / "Dropped off by: …" line (any language) in the event."""
+        labels = "|".join(re.escape(x) for x in driver_labels())
+        m = re.search(rf"^\s*(?:{labels})\s*:\s*(.+)$", description, re.MULTILINE | re.IGNORECASE)
+        if not m:
+            return []
+        parts = {p.strip().casefold() for p in re.split(r"\s*(?:,|&|\+|/)\s*", m.group(1)) if p.strip()}
+        return [n for n in self.conf.get(CONF_TRAVELERS) or [] if n.casefold() in parts]
+
     def recipients(self, f: dict) -> list[str]:
+        """Everyone who follows the flight: phones for all flights, the travelers' and the driver's phones."""
         out = list(self.conf.get(CONF_NOTIFY_ALL) or [])
         per = self.conf.get(CONF_TRAVELER_NOTIFY) or {}
-        for name in self.travelers_of(f):
+        for name in [*self.travelers_of(f), *(f.get("skjuts") or [])]:
             out += per.get(name) or []
         return list(dict.fromkeys(x for x in out if isinstance(x, str) and "." in x))
 

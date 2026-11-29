@@ -13,6 +13,7 @@ class FlygbevakningPanel extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._familj = [];
     this._vem = [];
+    this._skjuts = []; // picks up / drops off (second tap on a name)
     this._ben = [];
     this._flyg = [];
     this._msg = null;
@@ -121,7 +122,7 @@ class FlygbevakningPanel extends HTMLElement {
     this._busy = this.t("saving");
     this._render();
     try {
-      const d = await this._hass.callApi("POST", "flygbevakning/save", { vem: this._vem, ben: this._ben });
+      const d = await this._hass.callApi("POST", "flygbevakning/save", { vem: this._vem, skjuts: this._skjuts, ben: this._ben });
       const ok = d.resultat.filter((r) => r.ok);
       const fel = d.resultat.filter((r) => !r.ok);
       this._msg = {
@@ -259,7 +260,7 @@ class FlygbevakningPanel extends HTMLElement {
       <div class="card">
         <button class="tillbaka" id="tillbaka">${esc(this.t("back"))}</button>
         <h2>${ank ? "🛬" : "🛫"} ${esc(d.vem ? d.vem + " · " : "")}${esc(d.nummer)}</h2>
-        <div class="dim">${esc(ortFran)} → ${esc(ortTill)} · ${dag(d.planerad_lokal)}</div>
+        <div class="dim">${esc(ortFran)} → ${esc(ortTill)} · ${dag(d.planerad_lokal)}${(d.skjuts || []).length ? ` · 🚗 ${esc(d.skjuts.join(", "))}` : ""}</div>
         <div class="stor">
           <div><span class="dim">${esc(this.t(ank ? "sched_arr" : "sched_dep"))}</span><b>${hm(pl)}</b></div>
           <div><span class="dim">${esc(this.t(fa ? (ank ? "landed_cap" : "took_off_cap") : "estimated_cap"))}</span>
@@ -313,7 +314,11 @@ class FlygbevakningPanel extends HTMLElement {
   _render() {
     const r = this.shadowRoot;
     const chips = this._familj
-      .map((n) => `<button class="chip ${this._vem.includes(n) ? "on" : ""}" data-vem="${esc(n)}">${esc(n)}</button>`)
+      .map((n) => {
+        const st = this._vem.includes(n) ? "on" : this._skjuts.includes(n) ? "kor" : "";
+        const ikon = st === "on" ? "✈️ " : st === "kor" ? "🚗 " : "";
+        return `<button class="chip ${st}" data-vem="${esc(n)}">${ikon}${esc(n)}</button>`;
+      })
       .join("");
     const lista = this._flyg.length
       ? this._flyg
@@ -321,7 +326,7 @@ class FlygbevakningPanel extends HTMLElement {
             const ank = f.typ === "arrivals";
             const st = this._status(f);
             return `<li class="flyg" data-key="${esc(f.key)}"><div class="ikon">${ank ? "🛬" : "🛫"}</div><div>
-              <div><b>${esc(f.vem || "–")}</b> · ${esc(f.nummer)} ${esc(f.fran)}→${esc(f.till)}</div>
+              <div><b>${esc(f.vem || "–")}</b> · ${esc(f.nummer)} ${esc(f.fran)}→${esc(f.till)}${(f.skjuts || []).length ? ` · 🚗 ${esc(f.skjuts.join(", "))}` : ""}</div>
               <div class="dim">${esc(this.t(ank ? "lands" : "departs"))} ${dag(f.planerad)} ${hm(f.planerad)}</div>
               ${st ? `<div class="st">${esc(st)}</div>` : ""}</div><div class="pil">›</div></li>`;
           })
@@ -341,6 +346,7 @@ class FlygbevakningPanel extends HTMLElement {
         .dim { color: var(--secondary-text-color); font-size: 13px; }
         .chips { display:flex; flex-wrap:wrap; gap:8px; }
         .chip, .btn { font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 20px; border: 1px solid var(--primary-color); background: transparent; color: var(--primary-color); cursor: pointer; }
+        .chip.kor { background: transparent; border-style: dashed; font-weight: 600; }
         .chip.on, .btn { background: var(--primary-color); color: var(--text-primary-color, #fff); }
         .btn.sek { background: transparent; color: var(--primary-color); }
         .btn:disabled { opacity: .5; cursor: default; }
@@ -386,7 +392,7 @@ class FlygbevakningPanel extends HTMLElement {
         ${this._msg ? `<div class="msg ${this._msg.typ}">${esc(this._msg.text)}</div>` : ""}
         <div class="card">
           <h2>${esc(this.t("add_flight"))}</h2>
-          ${this._familj.length ? `<h3>${esc(this.t("who"))}</h3>` : ""}
+          ${this._familj.length ? `<h3>${esc(this.t("who"))}</h3><p class="dim">${esc(this.t("who_hint"))}</p>` : ""}
           <div class="chips">${chips}</div>
           <h3>${esc(this.t("flight"))}</h3>
           <p class="dim">${esc(this._ai ? this.t("hint_input") : this.t("no_ai"))}</p>
@@ -416,9 +422,21 @@ class FlygbevakningPanel extends HTMLElement {
     }
     r.querySelectorAll("li.flyg").forEach((li) => (li.onclick = () => this._oppna(li.dataset.key)));
     r.querySelectorAll("[data-vem]").forEach((b) => (b.onclick = () => {
+      // off → travelling ✈️ → picks up / drops off 🚗 → off
       const n = b.dataset.vem;
-      this._vem = this._vem.includes(n) ? this._vem.filter((x) => x !== n) : [...this._vem, n];
-      b.classList.toggle("on", this._vem.includes(n));
+      if (this._vem.includes(n)) {
+        this._vem = this._vem.filter((x) => x !== n);
+        this._skjuts = [...this._skjuts, n];
+      } else if (this._skjuts.includes(n)) {
+        this._skjuts = this._skjuts.filter((x) => x !== n);
+      } else {
+        this._vem = [...this._vem, n];
+      }
+      // Update the button in place (a full render would lose what is being typed in the flight fields).
+      const st = this._vem.includes(n) ? "on" : this._skjuts.includes(n) ? "kor" : "";
+      b.classList.toggle("on", st === "on");
+      b.classList.toggle("kor", st === "kor");
+      b.textContent = (st === "on" ? "✈️ " : st === "kor" ? "🚗 " : "") + n;
     }));
     const bild = r.querySelector("#bild");
     if (bild) bild.onclick = () => r.querySelector("#fil").click();
