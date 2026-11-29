@@ -33,6 +33,7 @@
           "airport_coords": "Position de l'aéroport (trouvée automatiquement, à ajuster si besoin)",
           "pickup_margin": "Aller chercher : être là tant de minutes après l'atterrissage",
           "leave_lead": "Prévenir tant de minutes avant l'heure de départ",
+          "navigator": "App de navigation",
           "ai_task": "Tâche IA pour lire les réservations (facultatif)",
           "categories": "Notifications à envoyer",
           "flightradar24": "Utiliser Flightradar24 (intégration HACS) si installée",
@@ -43,7 +44,8 @@
           "live_activity": "Activité en direct : une notification vivante par vol, mise à jour sur place"
         },
         "data_description": {
-          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone."
+          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone.",
+          "navigator": "S'ouvre avec le bouton « Y aller » de la notification de départ. Avec CarPlay ou Android Auto connecté, l'itinéraire s'affiche dans la voiture."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Position de l'aéroport (trouvée automatiquement, à ajuster si besoin)",
           "pickup_margin": "Aller chercher : être là tant de minutes après l'atterrissage",
           "leave_lead": "Prévenir tant de minutes avant l'heure de départ",
+          "navigator": "App de navigation",
           "ai_task": "Tâche IA pour lire les réservations (facultatif)",
           "categories": "Notifications à envoyer",
           "flightradar24": "Utiliser Flightradar24 (intégration HACS) si installée",
@@ -99,7 +102,8 @@
           "live_activity": "Activité en direct : une notification vivante par vol, mise à jour sur place"
         },
         "data_description": {
-          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone."
+          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone.",
+          "navigator": "S'ouvre avec le bouton « Y aller » de la notification de départ. Avec CarPlay ou Android Auto connecté, l'itinéraire s'affiche dans la voiture."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Tapis et bagages",
         "reminder": "Suivi démarré et une heure avant l'atterrissage",
         "leave": "Il est temps de partir pour l'aéroport (départ, dépôt, accueil)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Plans (Apple)",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

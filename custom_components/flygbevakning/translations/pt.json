@@ -33,6 +33,7 @@
           "airport_coords": "Localização do aeroporto (encontrada automaticamente, ajuste se preciso)",
           "pickup_margin": "Ir buscar: estar lá este tempo depois da aterragem",
           "leave_lead": "Avisar este tempo antes da hora de sair",
+          "navigator": "App de navegação",
           "ai_task": "Tarefa de IA para ler reservas (opcional)",
           "categories": "Avisos a enviar",
           "flightradar24": "Usar Flightradar24 (integração HACS) se estiver instalada",
@@ -43,7 +44,8 @@
           "live_activity": "Atividade em direto: uma notificação viva por voo que se atualiza"
         },
         "data_description": {
-          "live_activity": "A partir de 3 horas antes, os telemóveis que recebem as notificações do voo mostram-no no ecrã bloqueado e na Dynamic Island (e no CarPlay a partir do iOS 26): hora, atraso, porta, tapete e progresso. Ative as Atividades em direto na app Home Assistant em cada telemóvel."
+          "live_activity": "A partir de 3 horas antes, os telemóveis que recebem as notificações do voo mostram-no no ecrã bloqueado e na Dynamic Island (e no CarPlay a partir do iOS 26): hora, atraso, porta, tapete e progresso. Ative as Atividades em direto na app Home Assistant em cada telemóvel.",
+          "navigator": "Abre a partir do botão \"Navegar até lá\" na notificação de partida. Com CarPlay ou Android Auto ligado, o percurso aparece no carro."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Localização do aeroporto (encontrada automaticamente, ajuste se preciso)",
           "pickup_margin": "Ir buscar: estar lá este tempo depois da aterragem",
           "leave_lead": "Avisar este tempo antes da hora de sair",
+          "navigator": "App de navegação",
           "ai_task": "Tarefa de IA para ler reservas (opcional)",
           "categories": "Avisos a enviar",
           "flightradar24": "Usar Flightradar24 (integração HACS) se estiver instalada",
@@ -99,7 +102,8 @@
           "live_activity": "Atividade em direto: uma notificação viva por voo que se atualiza"
         },
         "data_description": {
-          "live_activity": "A partir de 3 horas antes, os telemóveis que recebem as notificações do voo mostram-no no ecrã bloqueado e na Dynamic Island (e no CarPlay a partir do iOS 26): hora, atraso, porta, tapete e progresso. Ative as Atividades em direto na app Home Assistant em cada telemóvel."
+          "live_activity": "A partir de 3 horas antes, os telemóveis que recebem as notificações do voo mostram-no no ecrã bloqueado e na Dynamic Island (e no CarPlay a partir do iOS 26): hora, atraso, porta, tapete e progresso. Ative as Atividades em direto na app Home Assistant em cada telemóvel.",
+          "navigator": "Abre a partir do botão \"Navegar até lá\" na notificação de partida. Com CarPlay ou Android Auto ligado, o percurso aparece no carro."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Tapete e malas",
         "reminder": "Acompanhamento iniciado e uma hora antes da aterragem",
         "leave": "Hora de ir para o aeroporto (partida, levar, ir buscar)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Mapas da Apple",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

@@ -33,6 +33,7 @@
           "airport_coords": "Lufthavnens placering (findes automatisk, justér ved behov)",
           "pickup_margin": "Afhentning: være der så længe efter landing",
           "leave_lead": "Giv besked så længe før det er tid at køre",
+          "navigator": "Navigationsapp",
           "ai_task": "AI-opgave, der læser bookinger (valgfrit)",
           "categories": "Notifikationer, der sendes",
           "flightradar24": "Brug Flightradar24 (HACS-integration), når den findes",
@@ -43,7 +44,8 @@
           "live_activity": "Live Activity: én levende notifikation pr. fly, der opdateres"
         },
         "data_description": {
-          "live_activity": "Fra 3 timer før viser telefonerne, der får flyets notifikationer, det på låseskærmen og i Dynamic Island (og i CarPlay fra iOS 26): tid, forsinkelse, gate, bånd og forløb. Slå Live Activities til i Home Assistant-appen på hver telefon."
+          "live_activity": "Fra 3 timer før viser telefonerne, der får flyets notifikationer, det på låseskærmen og i Dynamic Island (og i CarPlay fra iOS 26): tid, forsinkelse, gate, bånd og forløb. Slå Live Activities til i Home Assistant-appen på hver telefon.",
+          "navigator": "Åbnes fra knappen \"Navigér derhen\" i notifikationen om, at det er tid at køre. Med CarPlay eller Android Auto tilsluttet vises ruten i bilen."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Lufthavnens placering (findes automatisk, justér ved behov)",
           "pickup_margin": "Afhentning: være der så længe efter landing",
           "leave_lead": "Giv besked så længe før det er tid at køre",
+          "navigator": "Navigationsapp",
           "ai_task": "AI-opgave, der læser bookinger (valgfrit)",
           "categories": "Notifikationer, der sendes",
           "flightradar24": "Brug Flightradar24 (HACS-integration), når den findes",
@@ -99,7 +102,8 @@
           "live_activity": "Live Activity: én levende notifikation pr. fly, der opdateres"
         },
         "data_description": {
-          "live_activity": "Fra 3 timer før viser telefonerne, der får flyets notifikationer, det på låseskærmen og i Dynamic Island (og i CarPlay fra iOS 26): tid, forsinkelse, gate, bånd og forløb. Slå Live Activities til i Home Assistant-appen på hver telefon."
+          "live_activity": "Fra 3 timer før viser telefonerne, der får flyets notifikationer, det på låseskærmen og i Dynamic Island (og i CarPlay fra iOS 26): tid, forsinkelse, gate, bånd og forløb. Slå Live Activities til i Home Assistant-appen på hver telefon.",
+          "navigator": "Åbnes fra knappen \"Navigér derhen\" i notifikationen om, at det er tid at køre. Med CarPlay eller Android Auto tilsluttet vises ruten i bilen."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Bagagebånd og kufferter",
         "reminder": "Overvågning startet og en time før landing",
         "leave": "Tid til at køre til lufthavnen (afrejse, aflevering, afhentning)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Kort",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

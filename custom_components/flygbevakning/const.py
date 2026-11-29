@@ -65,6 +65,9 @@ CONF_ORIGIN = "origin"  # zone to drive from (default zone.home)
 CONF_AIRPORT_COORDS = "airport_coords"  # {"latitude", "longitude"}
 CONF_PICKUP_MARGIN = "pickup_margin"  # be at the airport this many minutes after landing when picking up
 CONF_LEAVE_LEAD = "leave_lead"  # notify this many minutes before it's time to leave
+CONF_NAVIGATOR = "navigator"  # app for the "Navigate there" button: apple, google or waze
+NAVIGATORS = ("apple", "google", "waze")
+LIVE_ACTION = "FLYGBEVAKNING_LIVE|"  # notification button that starts the Live Activity on that phone
 
 DEFAULTS = {
     CONF_HOURS_BEFORE: 2.0,
@@ -76,6 +79,7 @@ DEFAULTS = {
     CONF_BAGGAGE: True,
     CONF_GATE: True,
     CONF_LIVE_ACTIVITY: False,
+    CONF_NAVIGATOR: "apple",
     CONF_OTHER_AIRPORTS: True,
     CONF_CATEGORIES: list(CATEGORIES),
     CONF_ORIGIN: "zone.home",

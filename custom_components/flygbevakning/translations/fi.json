@@ -33,6 +33,7 @@
           "airport_coords": "Lentoaseman sijainti (haetaan automaattisesti, säädä tarvittaessa)",
           "pickup_margin": "Haku: ole paikalla näin kauan laskeutumisen jälkeen",
           "leave_lead": "Ilmoita näin paljon ennen lähtöaikaa",
+          "navigator": "Navigointisovellus",
           "ai_task": "Varauksia lukeva AI-tehtävä (valinnainen)",
           "categories": "Lähetettävät ilmoitukset",
           "flightradar24": "Käytä Flightradar24:ää (HACS-integraatio), jos se on asennettu",
@@ -43,7 +44,8 @@
           "live_activity": "Live Activity: yksi elävä, päivittyvä ilmoitus lentoa kohden"
         },
         "data_description": {
-          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa."
+          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa.",
+          "navigator": "Avautuu lähtöilmoituksen \"Navigoi perille\" -painikkeesta. Kun CarPlay tai Android Auto on yhdistetty, reitti näkyy autossa."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Lentoaseman sijainti (haetaan automaattisesti, säädä tarvittaessa)",
           "pickup_margin": "Haku: ole paikalla näin kauan laskeutumisen jälkeen",
           "leave_lead": "Ilmoita näin paljon ennen lähtöaikaa",
+          "navigator": "Navigointisovellus",
           "ai_task": "Varauksia lukeva AI-tehtävä (valinnainen)",
           "categories": "Lähetettävät ilmoitukset",
           "flightradar24": "Käytä Flightradar24:ää (HACS-integraatio), jos se on asennettu",
@@ -99,7 +102,8 @@
           "live_activity": "Live Activity: yksi elävä, päivittyvä ilmoitus lentoa kohden"
         },
         "data_description": {
-          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa."
+          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa.",
+          "navigator": "Avautuu lähtöilmoituksen \"Navigoi perille\" -painikkeesta. Kun CarPlay tai Android Auto on yhdistetty, reitti näkyy autossa."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Hihna ja laukut",
         "reminder": "Seuranta alkoi ja tunti ennen laskeutumista",
         "leave": "Aika lähteä kentälle (lähtö, vienti, haku)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Kartat",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

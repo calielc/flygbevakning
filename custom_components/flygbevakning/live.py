@@ -128,13 +128,18 @@ async def update(w, key: str, f: dict, now: dt.datetime, force: bool = False) ->
     st = f.setdefault("live_activity", {})
     if st.get("ended"):
         return
-    if not w.conf.get(CONF_LIVE_ACTIVITY):
+    # Phones that pressed "Show in the car" get it even when the option is off, and before the usual start.
+    asked = [x for x in st.get("phones") or [] if x in w.recipients(f)]
+    if not w.conf.get(CONF_LIVE_ACTIVITY) and not asked:
         if st.get("started"):  # the option was turned off while it ran
             targets = [x for x in w.recipients(f) if x.startswith("notify.mobile_app_")]
             await _send(w, targets, {"message": "clear_notification", "data": {"tag": tag_of(f)}})
             st["ended"] = True
         return
-    targets = [x for x in w.recipients(f) if x.startswith("notify.mobile_app_")]
+    if w.conf.get(CONF_LIVE_ACTIVITY):
+        targets = [x for x in w.recipients(f) if x.startswith("notify.mobile_app_")]
+    else:
+        targets = asked
     if not targets:
         return
     from .panel import _details  # noqa: PLC0415 (the panel imports the watcher)
@@ -150,8 +155,8 @@ async def update(w, key: str, f: dict, now: dt.datetime, force: bool = False) ->
     if not started and not st.get("renew"):
         times = d["tider"]
         anchor = _p(times["beraknad"]) or _p(times["planerad"]) or _p(f.get("planerad_lokal"))
-        if (not anchor or now < anchor - LIVE_BEFORE[f["typ"]] or now > anchor + dt.timedelta(hours=2)
-                or _finished(f, d, now)):
+        too_early = not anchor or (now < anchor - LIVE_BEFORE[f["typ"]] and not asked)
+        if too_early or (anchor and now > anchor + dt.timedelta(hours=2)) or _finished(f, d, now):
             return  # too early, or nothing left worth following
     tag = tag_of(f)
     if started and _finished(f, d, now):

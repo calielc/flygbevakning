@@ -40,6 +40,11 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
     without a notification.
   - It goes to the phones that get the flight's notifications. Turn on **Live Activities** in the Home Assistant
     app on each phone (it is a Labs feature and needs Home Assistant 2026.7 or later).
+- **Buttons on the notifications.**
+  - **✈️ Show in the car** starts the flight's Live Activity on that phone right away, even if the option above is
+    off. With CarPlay connected (iOS 26) it shows in the car.
+  - **🚗 Navigate there** on the time-to-leave notification opens the route to the airport in Apple Maps, Google
+    Maps or Waze (you choose under Configure). With CarPlay or Android Auto connected, the route shows in the car.
 
 ## Who gets notified
 

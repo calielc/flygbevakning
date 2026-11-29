@@ -14,7 +14,7 @@ from homeassistant.helpers import selector
 from .watcher import lookup_airport
 from .const import (
     CATEGORIES, CONF_AI_TASK, CONF_AIRPORT, CONF_AIRPORT_COORDS, CONF_AIRPORT_NAME, CONF_LEAVE_LEAD, CONF_ORIGIN,
-    CONF_PICKUP_MARGIN, CONF_BAGGAGE, CONF_CALENDARS, CONF_CATEGORIES, CONF_LIVE_ACTIVITY,
+    CONF_PICKUP_MARGIN, CONF_BAGGAGE, CONF_CALENDARS, CONF_CATEGORIES, CONF_LIVE_ACTIVITY, CONF_NAVIGATOR, NAVIGATORS,
     CONF_FR24, CONF_GATE, CONF_HOURS_BEFORE, CONF_LOCATION, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
     CONF_SAVE_CALENDAR, CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DEFAULTS, DOMAIN, SWEDAVIA_AIRPORTS,
 )
@@ -93,6 +93,9 @@ def _extras_schema(c: dict) -> vol.Schema:
             selector.NumberSelectorConfig(min=0, max=90, step=5, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)),
         vol.Required(CONF_LEAVE_LEAD, default=c.get(CONF_LEAVE_LEAD, 10)): selector.NumberSelector(
             selector.NumberSelectorConfig(min=0, max=60, step=5, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)),
+        vol.Required(CONF_NAVIGATOR, default=c.get(CONF_NAVIGATOR, "apple")): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=list(NAVIGATORS), translation_key="navigator",
+                                          mode=selector.SelectSelectorMode.DROPDOWN)),
         vol.Optional(CONF_AI_TASK, description={"suggested_value": c.get(CONF_AI_TASK)}): selector.EntitySelector(
             selector.EntitySelectorConfig(domain="ai_task")),
         vol.Required(CONF_CATEGORIES, default=c.get(CONF_CATEGORIES, list(CATEGORIES))): selector.SelectSelector(

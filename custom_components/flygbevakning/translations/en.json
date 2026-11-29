@@ -33,6 +33,7 @@
           "airport_coords": "Airport position (found automatically, adjust if needed)",
           "pickup_margin": "Pick-up: be there this long after landing",
           "leave_lead": "Notify this long before it's time to leave",
+          "navigator": "Navigation app",
           "ai_task": "AI task for reading bookings (optional)",
           "categories": "Notifications to send",
           "flightradar24": "Use Flightradar24 (HACS integration) when installed",
@@ -43,7 +44,8 @@
           "live_activity": "Live Activity: one live, updating notification per flight"
         },
         "data_description": {
-          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone."
+          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone.",
+          "navigator": "Opens from the \"Navigate there\" button in the time-to-leave notification. With CarPlay or Android Auto connected, the route shows in the car."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Airport position (found automatically, adjust if needed)",
           "pickup_margin": "Pick-up: be there this long after landing",
           "leave_lead": "Notify this long before it's time to leave",
+          "navigator": "Navigation app",
           "ai_task": "AI task for reading bookings (optional)",
           "categories": "Notifications to send",
           "flightradar24": "Use Flightradar24 (HACS integration) when installed",
@@ -99,7 +102,8 @@
           "live_activity": "Live Activity: one live, updating notification per flight"
         },
         "data_description": {
-          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone."
+          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone.",
+          "navigator": "Opens from the \"Navigate there\" button in the time-to-leave notification. With CarPlay or Android Auto connected, the route shows in the car."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Baggage belt and bags",
         "reminder": "Watching started and one hour before landing",
         "leave": "Time to leave for the airport (departure, drop-off, pick-up)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Maps",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

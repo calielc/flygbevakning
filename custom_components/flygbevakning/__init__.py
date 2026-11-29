@@ -46,6 +46,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     for ev_type in FR24_EVENTS:
         entry.async_on_unload(hass.bus.async_listen(ev_type, watcher.on_fr24))
+    # The "Show in the car" button on the notifications.
+    entry.async_on_unload(hass.bus.async_listen("mobile_app_notification_action", watcher.on_action))
     entry.async_on_unload(async_track_time_change(hass, watcher.poll, minute=list(range(0, 60, 5)), second=15))
     entry.async_on_unload(async_track_time_change(hass, _rescan, minute=[3, 33], second=0))
     entry.async_on_unload(entry.add_update_listener(_reload))

@@ -296,6 +296,13 @@ T: dict[str, tuple[str, ...]] = {
                   "{who}{num} de {place} aterra por volta das {land}. Saia até às {leave} para ir buscar – {min} min de carro neste momento."),
     "leave_now": ("Leave now!", "Åk nu!", "Dra nå!", "Kør nu!", "Lähde nyt!", "Jetzt losfahren!", "Partez maintenant !",
                   "¡Sal ya!", "Parti adesso!", "Ga nu!", "Wyjeżdżaj teraz!", "Saia agora!"),
+    # ---- notification buttons
+    "act_drive": ("🚗 Navigate there", "🚗 Navigera dit", "🚗 Naviger dit", "🚗 Navigér derhen", "🚗 Navigoi perille",
+                  "🚗 Dorthin navigieren", "🚗 Y aller", "🚗 Ir allí", "🚗 Naviga fin lì", "🚗 Navigeer erheen",
+                  "🚗 Nawiguj tam", "🚗 Navegar até lá"),
+    "act_live": ("✈️ Show in the car", "✈️ Visa i bilen", "✈️ Vis i bilen", "✈️ Vis i bilen", "✈️ Näytä autossa",
+                 "✈️ Im Auto zeigen", "✈️ Afficher dans la voiture", "✈️ Mostrar en el coche", "✈️ Mostra in auto",
+                 "✈️ Toon in de auto", "✈️ Pokaż w aucie", "✈️ Mostrar no carro"),
     # ---- errors shown on the Flights page
     "err_no_ai": ("No AI task is set up. Fill in the flight yourself, or choose an AI task under Configure.",
                   "Ingen AI-uppgift är vald. Fyll i flyget själv, eller välj en AI-uppgift under Konfigurera.",

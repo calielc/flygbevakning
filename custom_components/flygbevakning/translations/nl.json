@@ -33,6 +33,7 @@
           "airport_coords": "Ligging van de luchthaven (automatisch gevonden, pas aan indien nodig)",
           "pickup_margin": "Ophalen: zo lang na de landing daar zijn",
           "leave_lead": "Zo lang voor vertrektijd een melding sturen",
+          "navigator": "Navigatie-app",
           "ai_task": "AI-taak die boekingen leest (optioneel)",
           "categories": "Meldingen die worden verstuurd",
           "flightradar24": "Flightradar24 (HACS-integratie) gebruiken als die er is",
@@ -43,7 +44,8 @@
           "live_activity": "Live-activiteit: één levende melding per vlucht die zichzelf bijwerkt"
         },
         "data_description": {
-          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon."
+          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon.",
+          "navigator": "Opent via de knop \"Navigeer erheen\" in de vertrekmelding. Met CarPlay of Android Auto verbonden verschijnt de route in de auto."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Ligging van de luchthaven (automatisch gevonden, pas aan indien nodig)",
           "pickup_margin": "Ophalen: zo lang na de landing daar zijn",
           "leave_lead": "Zo lang voor vertrektijd een melding sturen",
+          "navigator": "Navigatie-app",
           "ai_task": "AI-taak die boekingen leest (optioneel)",
           "categories": "Meldingen die worden verstuurd",
           "flightradar24": "Flightradar24 (HACS-integratie) gebruiken als die er is",
@@ -99,7 +102,8 @@
           "live_activity": "Live-activiteit: één levende melding per vlucht die zichzelf bijwerkt"
         },
         "data_description": {
-          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon."
+          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon.",
+          "navigator": "Opent via de knop \"Navigeer erheen\" in de vertrekmelding. Met CarPlay of Android Auto verbonden verschijnt de route in de auto."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Bagageband en koffers",
         "reminder": "Volgen gestart en een uur voor de landing",
         "leave": "Tijd om naar de luchthaven te gaan (vertrek, wegbrengen, ophalen)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Kaarten",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

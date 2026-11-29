@@ -33,6 +33,7 @@
           "airport_coords": "Lage des Flughafens (automatisch gefunden, bei Bedarf anpassen)",
           "pickup_margin": "Abholen: so lange nach der Landung dort sein",
           "leave_lead": "So lange vor der Abfahrtszeit benachrichtigen",
+          "navigator": "Navigations-App",
           "ai_task": "KI-Aufgabe zum Lesen von Buchungen (optional)",
           "categories": "Zu sendende Benachrichtigungen",
           "flightradar24": "Flightradar24 (HACS-Integration) nutzen, wenn installiert",
@@ -43,7 +44,8 @@
           "live_activity": "Live-Aktivität: eine lebende, sich aktualisierende Mitteilung pro Flug"
         },
         "data_description": {
-          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon."
+          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon.",
+          "navigator": "Öffnet sich über die Schaltfläche \"Dorthin navigieren\" in der Losfahr-Mitteilung. Mit CarPlay oder Android Auto erscheint die Route im Auto."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Lage des Flughafens (automatisch gefunden, bei Bedarf anpassen)",
           "pickup_margin": "Abholen: so lange nach der Landung dort sein",
           "leave_lead": "So lange vor der Abfahrtszeit benachrichtigen",
+          "navigator": "Navigations-App",
           "ai_task": "KI-Aufgabe zum Lesen von Buchungen (optional)",
           "categories": "Zu sendende Benachrichtigungen",
           "flightradar24": "Flightradar24 (HACS-Integration) nutzen, wenn installiert",
@@ -99,7 +102,8 @@
           "live_activity": "Live-Aktivität: eine lebende, sich aktualisierende Mitteilung pro Flug"
         },
         "data_description": {
-          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon."
+          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon.",
+          "navigator": "Öffnet sich über die Schaltfläche \"Dorthin navigieren\" in der Losfahr-Mitteilung. Mit CarPlay oder Android Auto erscheint die Route im Auto."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Gepäckband und Koffer",
         "reminder": "Verfolgung gestartet und eine Stunde vor der Landung",
         "leave": "Zeit, zum Flughafen zu fahren (Abflug, Bringen, Abholen)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Karten",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

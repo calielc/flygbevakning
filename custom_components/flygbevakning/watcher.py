@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     AENA_URL, AVINOR_URL, BEFORE_LANDING, BOARD, CACHE, CONF_AIRPORT, CONF_AIRPORT_NAME, CONF_BAGGAGE,
     CONF_AIRPORT_COORDS, CONF_CALENDARS, CONF_CATEGORIES, CONF_FR24, CONF_LEAVE_LEAD, CONF_ORIGIN, CONF_PICKUP_MARGIN,
+    CONF_LIVE_ACTIVITY, CONF_NAVIGATOR, LIVE_ACTION,
     NOMINATIM, PANEL_PATH, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
     CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, QUIET_ETA_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
     FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
@@ -789,19 +790,73 @@ class Watcher:
             text += " " + self._t("leave_now")
         f["notiser"] = (f.get("notiser") or [])[-20:] + [{"tid": now.isoformat(), "text": [text], "kalla": "leave"}]
         title = self._t("leave_title", airport=self.home_name)
-        a, b = self._origin_xy(), await self.airport_xy()
-        maps = f"https://maps.apple.com/?saddr={a[0]},{a[1]}&daddr={b[0]},{b[1]}&dirflg=d" if a and b else None
+        maps = self.nav_url(await self.airport_xy())
+        fkey = self._key_of(f)
         for target_svc in dict.fromkeys(p for p in phones if isinstance(p, str) and "." in p):
             dom, svc = target_svc.split(".", 1)
-            data = {"tag": f"leave-{f['nummer']}-{f['datum']}", "push": {"interruption-level": "time-sensitive"}}
+            data: dict[str, Any] = {"tag": f"leave-{f['nummer']}-{f['datum']}",
+                                    "push": {"interruption-level": "time-sensitive"}}
+            actions = []
             if maps:
-                data["url"] = maps
+                # With CarPlay connected, the route opens in the car as well.
+                data["url"] = data["clickAction"] = maps
+                actions.append({"action": "URI", "title": self._t("act_drive"), "uri": maps})
+            if fkey and target_svc.startswith("notify.mobile_app_"):
+                actions.append(self._live_button(fkey, target_svc))
+            if actions:
+                data["actions"] = actions
             try:
                 await self.hass.services.async_call(dom, svc, {"title": title, "message": text, "data": data}, blocking=False)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target_svc, err)
 
     # ---- notifications
+    def _key_of(self, f: dict) -> str | None:
+        return next((k for k, v in self.flights.items() if v is f), None)
+
+    def nav_url(self, dest: tuple[float, float] | None) -> str | None:
+        """Driving directions to the airport from where the phone is, in the chosen app."""
+        if not dest:
+            return None
+        lat, lon = dest
+        nav = self.conf.get(CONF_NAVIGATOR) or "apple"
+        if nav == "waze":
+            return f"https://waze.com/ul?ll={lat},{lon}&navigate=yes"
+        if nav == "google":
+            return f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=driving"
+        return f"https://maps.apple.com/?daddr={lat},{lon}&dirflg=d"
+
+    def _live_button(self, key: str, target: str) -> dict:
+        return {"action": f"{LIVE_ACTION}{key}|{target}", "title": self._t("act_live")}
+
+    def _live_offer(self, f: dict, target: str) -> bool:
+        """Offer "Show in the car" while the flight's Live Activity isn't already on that phone."""
+        st = f.get("live_activity") or {}
+        if st.get("ended") or not target.startswith("notify.mobile_app_"):
+            return False
+        return not ((self.conf.get(CONF_LIVE_ACTIVITY) and st.get("started")) or target in (st.get("phones") or []))
+
+    async def on_action(self, event) -> None:
+        """A phone pressed "Show in the car": start the flight's Live Activity there (lock screen, CarPlay)."""
+        act = str(event.data.get("action") or "")
+        if not act.startswith(LIVE_ACTION):
+            return
+        key, _, target = act[len(LIVE_ACTION):].partition("|")
+        f = self.flights.get(key)
+        if not f or not target.startswith("notify.mobile_app_") or target not in self.recipients(f):
+            return
+        st = f.setdefault("live_activity", {})
+        if st.get("ended"):
+            return
+        phones = st.setdefault("phones", [])
+        if target not in phones:
+            phones.append(target)
+        try:
+            await live_activity.update(self, key, f, dt_util.utcnow(), force=True)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Live Activity for %s failed", key)
+        self._save()
+
     def travelers_of(self, f: dict) -> list[str]:
         """Travelers named in the event title prefix ("Anna: …", "Anna & Erik: …", "All: …")."""
         travelers = list(self.conf.get(CONF_TRAVELERS) or [])
@@ -845,20 +900,22 @@ class Watcher:
         key = "title_dep" if f["typ"] == "departures" else "title_arr"
         place = f["till"] if f["typ"] == "departures" else f["fran"]
         title = "✈️ " + self._t(key, who=who, num=f["nummer"], place=place)
-        fkey = next((k for k, v in self.flights.items() if v is f), None)
+        fkey = self._key_of(f)
         page = f"/{PANEL_PATH}?f={fkey}" if fkey else f"/{PANEL_PATH}"
         for target in self.recipients(f):
             dom, svc = target.split(".", 1)
+            data: dict[str, Any] = {
+                "group": f"flight-{f['nummer']}", "tag": f"flight-{f['nummer']}-{f['datum']}",
+                # Time sensitive: gets through focus modes (e.g. Driving) and can be read out by Siri in CarPlay.
+                "push": {"interruption-level": "time-sensitive"},
+                # A tap opens the flight on the Flights page (it has a Flightradar24 button).
+                "url": page, "clickAction": page,
+            }
+            if fkey and self._live_offer(f, target):
+                data["actions"] = [self._live_button(fkey, target)]
             try:
                 await self.hass.services.async_call(
-                    dom, svc,
-                    {"title": title, "message": "\n".join(lines),
-                     "data": {"group": f"flight-{f['nummer']}", "tag": f"flight-{f['nummer']}-{f['datum']}",
-                              # Time sensitive: gets through focus modes (e.g. Driving) and can be read out by Siri in CarPlay.
-                              "push": {"interruption-level": "time-sensitive"},
-                              # A tap opens the flight on the Flights page (it has a Flightradar24 button).
-                              "url": page, "clickAction": page}},
-                    blocking=False,
+                    dom, svc, {"title": title, "message": "\n".join(lines), "data": data}, blocking=False,
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target, err)

@@ -33,6 +33,7 @@
           "airport_coords": "Położenie lotniska (wyszukiwane automatycznie, popraw w razie potrzeby)",
           "pickup_margin": "Odbiór: być na miejscu tyle po lądowaniu",
           "leave_lead": "Powiadom tyle przed czasem wyjazdu",
+          "navigator": "Aplikacja nawigacyjna",
           "ai_task": "Zadanie AI odczytujące rezerwacje (opcjonalnie)",
           "categories": "Wysyłane powiadomienia",
           "flightradar24": "Używaj Flightradar24 (integracja HACS), jeśli jest",
@@ -43,7 +44,8 @@
           "live_activity": "Aktywność na żywo: jedno aktualizowane powiadomienie na lot"
         },
         "data_description": {
-          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie."
+          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie.",
+          "navigator": "Otwiera się przyciskiem \"Nawiguj tam\" w powiadomieniu o wyjeździe. Z podłączonym CarPlay lub Android Auto trasa pojawia się w aucie."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Położenie lotniska (wyszukiwane automatycznie, popraw w razie potrzeby)",
           "pickup_margin": "Odbiór: być na miejscu tyle po lądowaniu",
           "leave_lead": "Powiadom tyle przed czasem wyjazdu",
+          "navigator": "Aplikacja nawigacyjna",
           "ai_task": "Zadanie AI odczytujące rezerwacje (opcjonalnie)",
           "categories": "Wysyłane powiadomienia",
           "flightradar24": "Używaj Flightradar24 (integracja HACS), jeśli jest",
@@ -99,7 +102,8 @@
           "live_activity": "Aktywność na żywo: jedno aktualizowane powiadomienie na lot"
         },
         "data_description": {
-          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie."
+          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie.",
+          "navigator": "Otwiera się przyciskiem \"Nawiguj tam\" w powiadomieniu o wyjeździe. Z podłączonym CarPlay lub Android Auto trasa pojawia się w aucie."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Taśma i bagaż",
         "reminder": "Start śledzenia i godzina przed lądowaniem",
         "leave": "Czas jechać na lotnisko (wylot, odwiezienie, odbiór)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Mapy Apple",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },

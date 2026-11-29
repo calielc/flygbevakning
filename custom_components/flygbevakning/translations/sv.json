@@ -33,6 +33,7 @@
           "airport_coords": "Flygplatsens läge (hittas automatiskt, justera vid behov)",
           "pickup_margin": "Hämtning: vara där så här länge efter landning",
           "leave_lead": "Påminn så här länge innan det är dags att åka",
+          "navigator": "Navigeringsapp",
           "ai_task": "AI-uppgift som läser bokningar (valfritt)",
           "categories": "Notiser som skickas",
           "flightradar24": "Använd Flightradar24 (HACS-integration) när den finns",
@@ -43,7 +44,8 @@
           "live_activity": "Live Activity: en levande notis per flyg som uppdateras på plats"
         },
         "data_description": {
-          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon."
+          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon.",
+          "navigator": "Öppnas från knappen \"Navigera dit\" i notisen om att det är dags att åka. Med CarPlay eller Android Auto anslutet visas vägen i bilen."
         }
       }
     },
@@ -89,6 +91,7 @@
           "airport_coords": "Flygplatsens läge (hittas automatiskt, justera vid behov)",
           "pickup_margin": "Hämtning: vara där så här länge efter landning",
           "leave_lead": "Påminn så här länge innan det är dags att åka",
+          "navigator": "Navigeringsapp",
           "ai_task": "AI-uppgift som läser bokningar (valfritt)",
           "categories": "Notiser som skickas",
           "flightradar24": "Använd Flightradar24 (HACS-integration) när den finns",
@@ -99,7 +102,8 @@
           "live_activity": "Live Activity: en levande notis per flyg som uppdateras på plats"
         },
         "data_description": {
-          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon."
+          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon.",
+          "navigator": "Öppnas från knappen \"Navigera dit\" i notisen om att det är dags att åka. Med CarPlay eller Android Auto anslutet visas vägen i bilen."
         }
       }
     },
@@ -116,6 +120,13 @@
         "baggage": "Bagageband och väskor",
         "reminder": "Bevakning startad och en timme före landning",
         "leave": "Dags att åka till flygplatsen (avresa, lämning, hämtning)"
+      }
+    },
+    "navigator": {
+      "options": {
+        "apple": "Apple Kartor",
+        "google": "Google Maps",
+        "waze": "Waze"
       }
     }
   },
