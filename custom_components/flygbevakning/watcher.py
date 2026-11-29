@@ -20,7 +20,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     AENA_URL, AVINOR_URL, BEFORE_LANDING, BOARD, CACHE, CONF_AIRPORT, CONF_AIRPORT_NAME, CONF_BAGGAGE,
     CONF_AIRPORT_COORDS, CONF_CALENDARS, CONF_CATEGORIES, CONF_FR24, CONF_LEAVE_LEAD, CONF_ORIGIN, CONF_PICKUP_MARGIN,
-    NOMINATIM, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
+    NOMINATIM, PANEL_PATH, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
     CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, QUIET_ETA_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
     FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
@@ -816,6 +816,8 @@ class Watcher:
         key = "title_dep" if f["typ"] == "departures" else "title_arr"
         place = f["till"] if f["typ"] == "departures" else f["fran"]
         title = "✈️ " + self._t(key, who=who, num=f["nummer"], place=place)
+        fkey = next((k for k, v in self.flights.items() if v is f), None)
+        page = f"/{PANEL_PATH}?f={fkey}" if fkey else f"/{PANEL_PATH}"
         for target in self.recipients(f):
             dom, svc = target.split(".", 1)
             try:
@@ -825,11 +827,20 @@ class Watcher:
                      "data": {"group": f"flight-{f['nummer']}", "tag": f"flight-{f['nummer']}-{f['datum']}",
                               # Time sensitive: gets through focus modes (e.g. Driving) and can be read out by Siri in CarPlay.
                               "push": {"interruption-level": "time-sensitive"},
-                              "url": f"https://www.flightradar24.com/data/flights/{f['nummer'].lower()}"}},
+                              # A tap opens the flight on the Flights page; the button opens it in Flightradar24.
+                              "url": page, "clickAction": page,
+                              "actions": [{"action": "URI", "title": "Flightradar24", "uri": self.fr24_url(f)}]}},
                     blocking=False,
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target, err)
+
+    def fr24_url(self, f: dict) -> str:
+        """The flight on Flightradar24's map while it is tracked, otherwise the flight number's page."""
+        fl = self.fr24_flight(f["nummer"])
+        if fl and fl.get("id") and fl.get("callsign"):
+            return f"https://www.flightradar24.com/{fl['callsign']}/{fl['id']}"
+        return f"https://www.flightradar24.com/data/flights/{f['nummer'].lower()}"
 
     def upcoming(self) -> list[dict]:
         now = dt_util.now()
