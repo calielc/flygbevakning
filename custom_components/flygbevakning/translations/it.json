@@ -39,7 +39,11 @@
           "other_airports": "Gate e nastro nell'altro aeroporto (se ha un tabellone aperto)",
           "gate": "Gate dal tabellone Swedavia",
           "baggage": "Nastro e bagagli dal tabellone Swedavia",
-          "swedavia": "Segui orari e stato da Swedavia invece di Flightradar24"
+          "swedavia": "Segui orari e stato da Swedavia invece di Flightradar24",
+          "live_activity": "Attività in tempo reale: una notifica viva per volo che si aggiorna"
+        },
+        "data_description": {
+          "live_activity": "Da 3 ore prima, i telefoni che ricevono le notifiche del volo lo mostrano sulla schermata di blocco e nella Dynamic Island (e in CarPlay da iOS 26): orario, ritardo, gate, nastro e avanzamento. Attiva le Attività in tempo reale nell'app Home Assistant su ogni telefono."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Gate e nastro nell'altro aeroporto (se ha un tabellone aperto)",
           "gate": "Gate dal tabellone Swedavia",
           "baggage": "Nastro e bagagli dal tabellone Swedavia",
-          "swedavia": "Segui orari e stato da Swedavia invece di Flightradar24"
+          "swedavia": "Segui orari e stato da Swedavia invece di Flightradar24",
+          "live_activity": "Attività in tempo reale: una notifica viva per volo che si aggiorna"
+        },
+        "data_description": {
+          "live_activity": "Da 3 ore prima, i telefoni che ricevono le notifiche del volo lo mostrano sulla schermata di blocco e nella Dynamic Island (e in CarPlay da iOS 26): orario, ritardo, gate, nastro e avanzamento. Attiva le Attività in tempo reale nell'app Home Assistant su ogni telefono."
         }
       }
     },

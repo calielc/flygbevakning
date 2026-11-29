@@ -39,7 +39,11 @@
           "other_airports": "Gate och bagageband på andra flygplatsen (när den har öppen tavla)",
           "gate": "Gate från Swedavias tavla",
           "baggage": "Bagageband och väskor från Swedavias tavla",
-          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24"
+          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24",
+          "live_activity": "Live Activity: en levande notis per flyg som uppdateras på plats"
+        },
+        "data_description": {
+          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Gate och bagageband på andra flygplatsen (när den har öppen tavla)",
           "gate": "Gate från Swedavias tavla",
           "baggage": "Bagageband och väskor från Swedavias tavla",
-          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24"
+          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24",
+          "live_activity": "Live Activity: en levande notis per flyg som uppdateras på plats"
+        },
+        "data_description": {
+          "live_activity": "Från 3 timmar före visar telefonerna som får flygets notiser det på låsskärmen och i Dynamic Island (och i CarPlay från iOS 26): tid, försening, gate, band och förlopp. Slå på Live Activities i Home Assistant-appen på varje telefon."
         }
       }
     },

@@ -39,7 +39,11 @@
           "other_airports": "Gate and baggage belt at the other airport (when it has an open board)",
           "gate": "Gate from Swedavia's board",
           "baggage": "Baggage belt and bags from Swedavia's board",
-          "swedavia": "Follow times and status from Swedavia instead of Flightradar24"
+          "swedavia": "Follow times and status from Swedavia instead of Flightradar24",
+          "live_activity": "Live Activity: one live, updating notification per flight"
+        },
+        "data_description": {
+          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Gate and baggage belt at the other airport (when it has an open board)",
           "gate": "Gate from Swedavia's board",
           "baggage": "Baggage belt and bags from Swedavia's board",
-          "swedavia": "Follow times and status from Swedavia instead of Flightradar24"
+          "swedavia": "Follow times and status from Swedavia instead of Flightradar24",
+          "live_activity": "Live Activity: one live, updating notification per flight"
+        },
+        "data_description": {
+          "live_activity": "From 3 hours before, the phones that get the flight's notifications show it on the Lock Screen and in the Dynamic Island (and in CarPlay from iOS 26): time, delay, gate, belt and progress. Turn on Live Activities in the Home Assistant app on each phone."
         }
       }
     },

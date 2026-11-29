@@ -25,6 +25,7 @@ from .const import (
     FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
 )
+from . import live as live_activity
 from .i18n import lang_of, status, t
 from .sources import (
     _epoch, _hm, _num, _utc, candidates, find_on_board, norm_aena, norm_dxb, norm_hamad, norm_kef, parse_avinor,
@@ -242,6 +243,12 @@ class Watcher:
             line = self.fr24_line(f["typ"], kind_ev, data)
             if line:
                 await self._log_and_notify(f, [line], now, "fr24")
+            key = next((k for k, v in self.flights.items() if v is f), None)
+            if key:
+                try:
+                    await live_activity.update(self, key, f, now, force=True)
+                except Exception:  # noqa: BLE001
+                    _LOGGER.exception("Live Activity for %s failed", key)
         self._save()
 
     # ---- changes against the last reading
@@ -577,6 +584,10 @@ class Watcher:
                 await self._poll_one(key, f, now)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Watching %s failed", key)
+            try:
+                await live_activity.update(self, key, f, now)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Live Activity for %s failed", key)
         self._save()
 
     async def _poll_one(self, key: str, f: dict, now: dt.datetime) -> None:

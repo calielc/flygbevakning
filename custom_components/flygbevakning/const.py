@@ -58,6 +58,7 @@ CONF_FR24 = "flightradar24"
 CONF_SWEDAVIA = "swedavia"
 CONF_BAGGAGE = "baggage"
 CONF_GATE = "gate"
+CONF_LIVE_ACTIVITY = "live_activity"  # one live, updating notification per flight (off by default)
 CONF_OTHER_AIRPORTS = "other_airports"
 CONF_CATEGORIES = "categories"
 CONF_ORIGIN = "origin"  # zone to drive from (default zone.home)
@@ -74,6 +75,7 @@ DEFAULTS = {
     CONF_SWEDAVIA: False,
     CONF_BAGGAGE: True,
     CONF_GATE: True,
+    CONF_LIVE_ACTIVITY: False,
     CONF_OTHER_AIRPORTS: True,
     CONF_CATEGORIES: list(CATEGORIES),
     CONF_ORIGIN: "zone.home",

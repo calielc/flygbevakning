@@ -39,7 +39,11 @@
           "other_airports": "Porte et tapis à l'autre aéroport (s'il a un tableau ouvert)",
           "gate": "Porte depuis le tableau de Swedavia",
           "baggage": "Tapis et bagages depuis le tableau de Swedavia",
-          "swedavia": "Suivre horaires et statut via Swedavia au lieu de Flightradar24"
+          "swedavia": "Suivre horaires et statut via Swedavia au lieu de Flightradar24",
+          "live_activity": "Activité en direct : une notification vivante par vol, mise à jour sur place"
+        },
+        "data_description": {
+          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Porte et tapis à l'autre aéroport (s'il a un tableau ouvert)",
           "gate": "Porte depuis le tableau de Swedavia",
           "baggage": "Tapis et bagages depuis le tableau de Swedavia",
-          "swedavia": "Suivre horaires et statut via Swedavia au lieu de Flightradar24"
+          "swedavia": "Suivre horaires et statut via Swedavia au lieu de Flightradar24",
+          "live_activity": "Activité en direct : une notification vivante par vol, mise à jour sur place"
+        },
+        "data_description": {
+          "live_activity": "Dès 3 heures avant, les téléphones qui reçoivent les notifications du vol l'affichent sur l'écran verrouillé et dans la Dynamic Island (et dans CarPlay dès iOS 26) : heure, retard, porte, tapis et progression. Activez les Activités en direct dans l'app Home Assistant sur chaque téléphone."
         }
       }
     },

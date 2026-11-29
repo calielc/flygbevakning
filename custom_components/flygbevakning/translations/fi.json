@@ -39,7 +39,11 @@
           "other_airports": "Portti ja hihna toisella kentällä (jos sillä on avoin taulu)",
           "gate": "Portti Swedavian taululta",
           "baggage": "Hihna ja laukut Swedavian taululta",
-          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan"
+          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan",
+          "live_activity": "Live Activity: yksi elävä, päivittyvä ilmoitus lentoa kohden"
+        },
+        "data_description": {
+          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Portti ja hihna toisella kentällä (jos sillä on avoin taulu)",
           "gate": "Portti Swedavian taululta",
           "baggage": "Hihna ja laukut Swedavian taululta",
-          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan"
+          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan",
+          "live_activity": "Live Activity: yksi elävä, päivittyvä ilmoitus lentoa kohden"
+        },
+        "data_description": {
+          "live_activity": "Alkaen 3 tuntia ennen lennon ilmoitukset saavat puhelimet näyttävät sen lukitusnäytöllä ja Dynamic Islandissa (ja CarPlayssa iOS 26:sta alkaen): aika, viive, portti, hihna ja edistyminen. Ota Live Activities käyttöön Home Assistant -sovelluksessa jokaisessa puhelimessa."
         }
       }
     },

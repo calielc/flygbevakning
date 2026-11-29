@@ -39,7 +39,11 @@
           "other_airports": "Gate und Gepäckband am anderen Flughafen (bei offener Anzeigetafel)",
           "gate": "Gate von Swedavias Tafel",
           "baggage": "Gepäckband und Koffer von Swedavias Tafel",
-          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24"
+          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24",
+          "live_activity": "Live-Aktivität: eine lebende, sich aktualisierende Mitteilung pro Flug"
+        },
+        "data_description": {
+          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Gate und Gepäckband am anderen Flughafen (bei offener Anzeigetafel)",
           "gate": "Gate von Swedavias Tafel",
           "baggage": "Gepäckband und Koffer von Swedavias Tafel",
-          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24"
+          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24",
+          "live_activity": "Live-Aktivität: eine lebende, sich aktualisierende Mitteilung pro Flug"
+        },
+        "data_description": {
+          "live_activity": "Ab 3 Stunden vorher zeigen die Telefone, die die Mitteilungen des Flugs erhalten, ihn auf dem Sperrbildschirm und in der Dynamic Island (und ab iOS 26 in CarPlay): Zeit, Verspätung, Gate, Band und Fortschritt. Aktiviere Live-Aktivitäten in der Home-Assistant-App auf jedem Telefon."
         }
       }
     },

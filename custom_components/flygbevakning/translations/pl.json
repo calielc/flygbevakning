@@ -39,7 +39,11 @@
           "other_airports": "Bramka i taśma na drugim lotnisku (jeśli ma otwartą tablicę)",
           "gate": "Bramka z tablicy Swedavii",
           "baggage": "Taśma i bagaż z tablicy Swedavii",
-          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24"
+          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24",
+          "live_activity": "Aktywność na żywo: jedno aktualizowane powiadomienie na lot"
+        },
+        "data_description": {
+          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Bramka i taśma na drugim lotnisku (jeśli ma otwartą tablicę)",
           "gate": "Bramka z tablicy Swedavii",
           "baggage": "Taśma i bagaż z tablicy Swedavii",
-          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24"
+          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24",
+          "live_activity": "Aktywność na żywo: jedno aktualizowane powiadomienie na lot"
+        },
+        "data_description": {
+          "live_activity": "Od 3 godzin przed lotem telefony otrzymujące jego powiadomienia pokazują go na ekranie blokady i w Dynamic Island (oraz w CarPlay od iOS 26): godzina, opóźnienie, bramka, taśma i postęp. Włącz Aktywności na żywo w aplikacji Home Assistant na każdym telefonie."
         }
       }
     },

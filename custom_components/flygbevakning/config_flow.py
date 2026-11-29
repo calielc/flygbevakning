@@ -14,7 +14,7 @@ from homeassistant.helpers import selector
 from .watcher import lookup_airport
 from .const import (
     CATEGORIES, CONF_AI_TASK, CONF_AIRPORT, CONF_AIRPORT_COORDS, CONF_AIRPORT_NAME, CONF_LEAVE_LEAD, CONF_ORIGIN,
-    CONF_PICKUP_MARGIN, CONF_BAGGAGE, CONF_CALENDARS, CONF_CATEGORIES,
+    CONF_PICKUP_MARGIN, CONF_BAGGAGE, CONF_CALENDARS, CONF_CATEGORIES, CONF_LIVE_ACTIVITY,
     CONF_FR24, CONF_GATE, CONF_HOURS_BEFORE, CONF_LOCATION, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
     CONF_SAVE_CALENDAR, CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DEFAULTS, DOMAIN, SWEDAVIA_AIRPORTS,
 )
@@ -100,6 +100,7 @@ def _extras_schema(c: dict) -> vol.Schema:
                                           mode=selector.SelectSelectorMode.LIST)),
         vol.Required(CONF_FR24, default=c.get(CONF_FR24, True)): selector.BooleanSelector(),
         vol.Required(CONF_OTHER_AIRPORTS, default=c.get(CONF_OTHER_AIRPORTS, True)): selector.BooleanSelector(),
+        vol.Required(CONF_LIVE_ACTIVITY, default=c.get(CONF_LIVE_ACTIVITY, False)): selector.BooleanSelector(),
     }
     if str(c.get(CONF_AIRPORT, "")).upper() in SWEDAVIA_AIRPORTS:
         fields[vol.Required(CONF_GATE, default=c.get(CONF_GATE, True))] = selector.BooleanSelector()

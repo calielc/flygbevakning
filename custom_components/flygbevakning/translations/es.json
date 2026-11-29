@@ -39,7 +39,11 @@
           "other_airports": "Puerta y cinta en el otro aeropuerto (si tiene panel abierto)",
           "gate": "Puerta del panel de Swedavia",
           "baggage": "Cinta y maletas del panel de Swedavia",
-          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24"
+          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24",
+          "live_activity": "Actividad en vivo: una notificación viva por vuelo que se actualiza"
+        },
+        "data_description": {
+          "live_activity": "Desde 3 horas antes, los teléfonos que reciben las notificaciones del vuelo lo muestran en la pantalla bloqueada y en la Dynamic Island (y en CarPlay desde iOS 26): hora, retraso, puerta, cinta y progreso. Activa las Actividades en vivo en la app de Home Assistant en cada teléfono."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Puerta y cinta en el otro aeropuerto (si tiene panel abierto)",
           "gate": "Puerta del panel de Swedavia",
           "baggage": "Cinta y maletas del panel de Swedavia",
-          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24"
+          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24",
+          "live_activity": "Actividad en vivo: una notificación viva por vuelo que se actualiza"
+        },
+        "data_description": {
+          "live_activity": "Desde 3 horas antes, los teléfonos que reciben las notificaciones del vuelo lo muestran en la pantalla bloqueada y en la Dynamic Island (y en CarPlay desde iOS 26): hora, retraso, puerta, cinta y progreso. Activa las Actividades en vivo en la app de Home Assistant en cada teléfono."
         }
       }
     },

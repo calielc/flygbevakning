@@ -30,6 +30,16 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
   - the event log;
   - the booking it came from. The booking is stored privately and only admins can see it.
 - **Sensor:** `sensor.flygbevakning_nasta_flyg` holds the next flight, with its details as attributes.
+- **Live Activity (optional, off by default).** One live notification per flight that updates in place:
+  - It shows status, the time with any delay, gate, baggage belt, progress in the air and a countdown.
+  - On iPhone it appears on the Lock Screen and in the Dynamic Island, and in CarPlay from iOS 26. On Android it is
+    an updating notification.
+  - It starts 3 hours before a landing, or 2 hours before a departure. For departures it follows the flight until
+    it lands at the other end.
+  - It closes after the bags have arrived. The flight log also keeps up with smaller changes, which are logged
+    without a notification.
+  - It goes to the phones that get the flight's notifications. Turn on **Live Activities** in the Home Assistant
+    app on each phone (it is a Labs feature and needs Home Assistant 2026.7 or later).
 
 ## Who gets notified
 

@@ -39,7 +39,11 @@
           "other_airports": "Gate en bagageband op de andere luchthaven (als die een open bord heeft)",
           "gate": "Gate van het bord van Swedavia",
           "baggage": "Bagageband en koffers van het bord van Swedavia",
-          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24"
+          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24",
+          "live_activity": "Live-activiteit: één levende melding per vlucht die zichzelf bijwerkt"
+        },
+        "data_description": {
+          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon."
         }
       }
     },
@@ -91,7 +95,11 @@
           "other_airports": "Gate en bagageband op de andere luchthaven (als die een open bord heeft)",
           "gate": "Gate van het bord van Swedavia",
           "baggage": "Bagageband en koffers van het bord van Swedavia",
-          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24"
+          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24",
+          "live_activity": "Live-activiteit: één levende melding per vlucht die zichzelf bijwerkt"
+        },
+        "data_description": {
+          "live_activity": "Vanaf 3 uur ervoor tonen de telefoons die de meldingen van de vlucht krijgen hem op het toegangsscherm en in het Dynamic Island (en in CarPlay vanaf iOS 26): tijd, vertraging, gate, band en voortgang. Zet Live-activiteiten aan in de Home Assistant-app op elke telefoon."
         }
       }
     },
