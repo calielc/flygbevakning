@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Instellingen",
+        "menu_options": {
+          "extras": "Meldingen, navigatie en live-activiteit",
+          "notify": "Wie meldingen krijgt",
+          "airport": "Luchthaven en agenda's"
+        }
+      },
       "airport": {
         "title": "Luchthaven en agenda's",
         "description": "Vluchten die vertrekken van of landen op je thuisluchthaven worden gevolgd. Ze worden gevonden in de gekozen agenda's (een regel als “Vlucht: QR168 ARN→DOH 2026-11-12 14:55”); de pagina Vluchten zet ze er voor je in.",

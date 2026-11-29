@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Asetukset",
+        "menu_options": {
+          "extras": "Ilmoitukset, navigointi ja Live Activity",
+          "notify": "Kuka saa ilmoitukset",
+          "airport": "Lentoasema ja kalenterit"
+        }
+      },
       "airport": {
         "title": "Lentoasema ja kalenterit",
         "description": "Kotikentältäsi lähtevät ja sinne saapuvat lennot seurataan. Ne löytyvät valitsemistasi kalentereista (rivi kuten “Lento: QR168 ARN→DOH 2026-11-12 14:55”); Lennot-sivu lisää ne puolestasi.",

@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Einstellungen",
+        "menu_options": {
+          "extras": "Mitteilungen, Navigation und Live-Aktivität",
+          "notify": "Wer Mitteilungen bekommt",
+          "airport": "Flughafen und Kalender"
+        }
+      },
       "airport": {
         "title": "Flughafen und Kalender",
         "description": "Flüge ab oder zu deinem Heimatflughafen werden verfolgt. Sie werden in den gewählten Kalendern gefunden (eine Zeile wie „Flug: QR168 ARN→DOH 2026-11-12 14:55“); die Seite Flüge trägt sie für dich ein.",

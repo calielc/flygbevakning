@@ -68,7 +68,7 @@ class FlygbevakningPanel extends HTMLElement {
       this._hemNamn = d.flygplats_namn || this._hem;
       this._kal = d.kalender;
       // While typing in a field: do not re-render (focus would be lost), the list updates next time.
-      if (this.shadowRoot.activeElement?.matches?.("input, textarea")) return;
+      if (this.shadowRoot.activeElement?.matches?.("input, textarea") || this._inst) return;
     } catch (e) {
       this._msg = { typ: "fel", text: this.t("load_failed") + (e.body?.message || e.message || e) };
     }
@@ -311,6 +311,128 @@ class FlygbevakningPanel extends HTMLElement {
       </div>`;
   }
 
+  // ---- Settings: the integration's own options, right here (admins only; the API refuses others)
+  _loc(key, p) {
+    return this._hass.localize(`component.flygbevakning.options.${key}`, p || {}) || "";
+  }
+
+  async _oppnaInst() {
+    this._inst = { busy: true };
+    this._render();
+    const h = this._hass;
+    try {
+      if (!customElements.get("ha-form")) {
+        // ha-form is loaded on demand by Home Assistant; an entities card editor pulls it in.
+        try {
+          const helpers = await window.loadCardHelpers();
+          const card = await helpers.createCardElement({ type: "entities", entities: [] });
+          await card.constructor.getConfigElement();
+        } catch (e) { /* shown as an error below if it is still missing */ }
+      }
+      await Promise.all(["options", "selector"].map((c) => h.loadBackendTranslation?.(c, "flygbevakning")));
+      const entries = await h.callWS({ type: "config_entries/get", domain: "flygbevakning" });
+      this._instSteg(await h.callApi("POST", "config/config_entries/options/flow", { handler: entries[0].entry_id }));
+    } catch (e) {
+      this._inst = { fel: e.body?.message || e.message || String(e) };
+      this._render();
+    }
+  }
+
+  _instSteg(step) {
+    if (step.type === "create_entry") {
+      this._inst = null;
+      this._msg = { typ: "ok", text: this.t("settings_saved") };
+      this._render();
+      setTimeout(() => this._ladda(), 1500);
+      return;
+    }
+    if (step.type !== "form" && step.type !== "menu") {
+      this._inst = { fel: step.reason || step.type };
+      return this._render();
+    }
+    const data = {};
+    for (const f of step.data_schema || []) {
+      const v = f.description?.suggested_value ?? f.default;
+      if (v !== undefined) data[f.name] = v;
+    }
+    this._inst = { step, data, errors: step.errors || {} };
+    this._render();
+  }
+
+  async _instSkicka(body) {
+    const id = this._inst.step.flow_id;
+    this._inst.busy = true;
+    this._render();
+    try {
+      this._instSteg(await this._hass.callApi("POST", `config/config_entries/options/flow/${id}`, body));
+    } catch (e) {
+      this._inst = { ...this._inst, busy: false, errors: { base: e.body?.message || e.message || String(e) } };
+      this._render();
+    }
+  }
+
+  _stangInst() {
+    const id = this._inst?.step?.flow_id;
+    if (id) this._hass.callApi("DELETE", `config/config_entries/options/flow/${id}`).catch(() => {});
+    this._inst = null;
+    this._render();
+  }
+
+  _instHtml() {
+    const i = this._inst;
+    const tillbaka = `<button class="btn sek" id="instavbryt">${esc(this.t("cancel"))}</button>`;
+    if (i.fel) return `<div class="card"><h2>${esc(this.t("settings"))}</h2><div class="msg fel">${esc(i.fel)}</div><div class="knappar">${tillbaka}</div></div>`;
+    if (!i.step) return `<div class="card"><h2>${esc(this.t("settings"))}</h2><p class="dim">…</p></div>`;
+    const st = i.step;
+    const ph = st.description_placeholders || {};
+    const titel = this._loc(`step.${st.step_id}.title`, ph) || this.t("settings");
+    const besk = this._loc(`step.${st.step_id}.description`, ph);
+    const fel = Object.entries(i.errors || {})
+      .map(([k, v]) => this._loc(`error.${v}`) || v)
+      .join("\n");
+    let kropp;
+    if (st.type === "menu") {
+      const val = Array.isArray(st.menu_options) ? st.menu_options : Object.keys(st.menu_options || {});
+      kropp = `<div class="meny">${val
+        .map((o) => `<button class="btn sek" data-steg="${esc(o)}">${esc(this._loc(`step.${st.step_id}.menu_options.${o}`) || o)}</button>`)
+        .join("")}</div><div class="knappar">${tillbaka}</div>`;
+    } else {
+      kropp = `<div id="instform"></div><div class="knappar">${tillbaka}
+        <button class="btn" id="instnasta" ${i.busy ? "disabled" : ""}>${esc(st.last_step === false ? this.t("next") : this.t("save"))}</button></div>`;
+    }
+    return `<div class="card"><h2>${esc(titel)}</h2>${besk ? `<p class="dim" style="white-space:pre-line">${esc(besk)}</p>` : ""}
+      ${fel ? `<div class="msg fel">${esc(fel)}</div>` : ""}${kropp}</div>`;
+  }
+
+  _monteraInst() {
+    const r = this.shadowRoot;
+    const i = this._inst;
+    const avb = r.querySelector("#instavbryt");
+    if (avb) avb.onclick = () => this._stangInst();
+    r.querySelectorAll("[data-steg]").forEach((b) => (b.onclick = () => this._instSkicka({ next_step_id: b.dataset.steg })));
+    const plats = r.querySelector("#instform");
+    if (!plats || !i?.step) return;
+    if (!customElements.get("ha-form")) {
+      plats.innerHTML = `<div class="msg fel">${esc(this.t("settings_unavailable"))}</div>`;
+      return;
+    }
+    const st = i.step;
+    const form = document.createElement("ha-form");
+    form.hass = this._hass;
+    form.schema = st.data_schema || [];
+    form.data = i.data;
+    form.computeLabel = (f) => this._loc(`step.${st.step_id}.data.${f.name}`) || f.name;
+    form.computeHelper = (f) => this._loc(`step.${st.step_id}.data_description.${f.name}`);
+    form.localizeValue = (k) => this._hass.localize(`component.flygbevakning.selector.${k}`);
+    form.addEventListener("value-changed", (ev) => {
+      i.data = ev.detail.value;
+      form.data = i.data;
+    });
+    plats.appendChild(form);
+    const nasta = r.querySelector("#instnasta");
+    if (nasta) nasta.onclick = () => this._instSkicka(i.data);
+  }
+
   _render() {
     const r = this.shadowRoot;
     const chips = this._familj
@@ -354,6 +476,9 @@ class FlygbevakningPanel extends HTMLElement {
         .btn:disabled { opacity: .5; cursor: default; }
         a.btn { text-decoration: none; display: inline-block; }
         .knappar { display:flex; flex-wrap:wrap; gap:8px; margin-top: 8px; }
+        .meny { display:grid; gap:8px; margin-top:12px; }
+        .meny .btn { text-align:left; border-radius:12px; padding:14px 16px; }
+        #instform { display:block; margin-top:12px; }
         textarea { width:100%; box-sizing:border-box; min-height:60px; font: inherit; padding:8px; border-radius:8px; border:1px solid var(--divider-color,#ccc); background: var(--card-background-color); color: inherit; }
         .ben { position:relative; border:1px solid var(--divider-color,#ddd); border-radius:10px; padding:10px 34px 10px 10px; margin-top:10px; }
         .rad { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-bottom:6px; align-items:end; }
@@ -390,7 +515,7 @@ class FlygbevakningPanel extends HTMLElement {
         .bokning iframe { width:100%; height:70vh; border:0; border-radius:8px; }
       </style>
       <header><button id="menu">☰</button>${esc(this.t("panel_title_ui"))}${this._hass?.user?.is_admin ? `<button id="installningar" title="${esc(this.t("settings"))}" aria-label="${esc(this.t("settings"))}"><ha-icon icon="mdi:cog"></ha-icon></button>` : ""}</header>
-      <main>${this._vald ? this._detaljHtml() : `
+      <main>${this._inst ? this._instHtml() : this._vald ? this._detaljHtml() : `
         ${this._msg ? `<div class="msg ${this._msg.typ}">${esc(this._msg.text)}</div>` : ""}
         <div class="card">
           <h2>${esc(this.t("add_flight"))}</h2>
@@ -415,11 +540,8 @@ class FlygbevakningPanel extends HTMLElement {
 
     r.querySelector("#menu").onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     const inst = r.querySelector("#installningar");
-    if (inst) inst.onclick = () => {
-      // The integration's page in Settings; Configure (the cog) on the entry opens the options.
-      history.pushState(null, "", "/config/integrations/integration/flygbevakning");
-      window.dispatchEvent(new CustomEvent("location-changed"));
-    };
+    if (inst) inst.onclick = () => (this._inst ? this._stangInst() : this._oppnaInst());
+    if (this._inst) this._monteraInst();
     if (this._vald) {
       this._visaBokning();
       const tb = r.querySelector("#tillbaka");

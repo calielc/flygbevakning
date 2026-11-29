@@ -117,6 +117,7 @@ class _Steps:
 
     hass: HomeAssistant
     _conf: dict
+    _section = False  # Configure: each part of the menu saves on its own
 
     async def _finish(self) -> ConfigFlowResult:  # pragma: no cover - implemented below
         raise NotImplementedError
@@ -137,9 +138,9 @@ class _Steps:
                         self._conf[CONF_AIRPORT_COORDS] = {"latitude": xy[0], "longitude": xy[1]}
                     else:
                         self._conf.pop(CONF_AIRPORT_COORDS, None)
-                return await self.async_step_notify()
+                return await (self._finish() if self._section else self.async_step_notify())
         return self.async_show_form(step_id="airport", data_schema=_airport_schema({**self._conf, **(user_input or {})}),
-                                    errors=errors)
+                                    errors=errors, last_step=self._section)
 
     async def async_step_notify(self, user_input: dict | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -148,15 +149,16 @@ class _Steps:
             if self._conf[CONF_TRAVELERS]:
                 return await self.async_step_travelers()
             self._conf[CONF_TRAVELER_NOTIFY] = {}
-            return await self.async_step_extras()
-        return self.async_show_form(step_id="notify", data_schema=_notify_schema(self.hass, self._conf))
+            return await (self._finish() if self._section else self.async_step_extras())
+        return self.async_show_form(step_id="notify", data_schema=_notify_schema(self.hass, self._conf), last_step=False)
 
     async def async_step_travelers(self, user_input: dict | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._conf[CONF_TRAVELER_NOTIFY] = {n: list(user_input.get(n) or []) for n in self._conf[CONF_TRAVELERS]}
-            return await self.async_step_extras()
+            return await (self._finish() if self._section else self.async_step_extras())
         return self.async_show_form(step_id="travelers", data_schema=_traveler_schema(self.hass, self._conf),
-                                    description_placeholders={"names": ", ".join(self._conf[CONF_TRAVELERS])})
+                                    description_placeholders={"names": ", ".join(self._conf[CONF_TRAVELERS])},
+                                    last_step=self._section)
 
     async def async_step_extras(self, user_input: dict | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -169,7 +171,7 @@ class _Steps:
             if self._conf[CONF_AIRPORT] not in SWEDAVIA_AIRPORTS:
                 self._conf[CONF_SWEDAVIA] = False
             return await self._finish()
-        return self.async_show_form(step_id="extras", data_schema=_extras_schema(self._conf))
+        return self.async_show_form(step_id="extras", data_schema=_extras_schema(self._conf), last_step=True)
 
 
 class FlygbevakningConfigFlow(_Steps, ConfigFlow, domain=DOMAIN):
@@ -196,7 +198,8 @@ class FlygbevakningConfigFlow(_Steps, ConfigFlow, domain=DOMAIN):
 class FlygbevakningOptionsFlow(_Steps, OptionsFlow):
     async def async_step_init(self, user_input: dict | None = None) -> ConfigFlowResult:
         self._conf = {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
-        return await self.async_step_airport()
+        self._section = True
+        return self.async_show_menu(step_id="init", menu_options=["extras", "notify", "airport"])
 
     async def _finish(self) -> ConfigFlowResult:
         self.hass.config_entries.async_update_entry(

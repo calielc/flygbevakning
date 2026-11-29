@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Ajustes",
+        "menu_options": {
+          "extras": "Notificaciones, navegación y actividad en vivo",
+          "notify": "Quién recibe las notificaciones",
+          "airport": "Aeropuerto y calendarios"
+        }
+      },
       "airport": {
         "title": "Aeropuerto y calendarios",
         "description": "Se siguen los vuelos que salen o llegan a tu aeropuerto. Se buscan en los calendarios que elijas (una línea como “Vuelo: QR168 ARN→DOH 2026-11-12 14:55”); la página Vuelos los añade por ti.",

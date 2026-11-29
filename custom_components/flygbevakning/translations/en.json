@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "extras": "Notifications, navigation and Live Activity",
+          "notify": "Who gets notified",
+          "airport": "Airport and calendars"
+        }
+      },
       "airport": {
         "title": "Airport and calendars",
         "description": "Flights that depart from or land at your home airport are watched. They are found in the calendars you choose (a line like “Flight: QR168 ARN→DOH 2026-11-12 14:55”); the Flights page adds them for you.",

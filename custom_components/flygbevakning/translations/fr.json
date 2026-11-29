@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Paramètres",
+        "menu_options": {
+          "extras": "Notifications, navigation et activité en direct",
+          "notify": "Qui reçoit les notifications",
+          "airport": "Aéroport et calendriers"
+        }
+      },
       "airport": {
         "title": "Aéroport et calendriers",
         "description": "Les vols au départ ou à l'arrivée de votre aéroport sont suivis. Ils sont trouvés dans les calendriers choisis (une ligne comme « Vol: QR168 ARN→DOH 2026-11-12 14:55 ») ; la page Vols les ajoute pour vous.",

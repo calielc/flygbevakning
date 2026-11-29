@@ -91,7 +91,7 @@ You choose this in the settings, and both options can be combined:
       - which notifications to send;
       - the data sources.
 
-You can change everything later under **Configure**.
+You can change everything later under **Configure**, or with the cog on the Flights page (admins only). Configure opens a menu, so you can go straight to the part you want.
 
 For "time to leave", also add **Waze Travel Time**: **Settings → Add integration → Waze Travel Time**. Any origin and
 destination will do. Flight Watch only uses its service. You can turn off polling for that entry.

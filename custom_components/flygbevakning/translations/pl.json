@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Ustawienia",
+        "menu_options": {
+          "extras": "Powiadomienia, nawigacja i aktywność na żywo",
+          "notify": "Kto dostaje powiadomienia",
+          "airport": "Lotnisko i kalendarze"
+        }
+      },
       "airport": {
         "title": "Lotnisko i kalendarze",
         "description": "Śledzone są loty z i do Twojego lotniska. Są wyszukiwane w wybranych kalendarzach (wiersz jak „Lot: QR168 ARN→DOH 2026-11-12 14:55”); strona Loty dodaje je za Ciebie.",

@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Inställningar",
+        "menu_options": {
+          "extras": "Notiser, navigering och Live Activity",
+          "notify": "Vem som får notiser",
+          "airport": "Flygplats och kalendrar"
+        }
+      },
       "airport": {
         "title": "Flygplats och kalendrar",
         "description": "Flyg som avgår från eller landar på din hemmaflygplats bevakas. De hittas i kalendrarna du väljer (en rad som “Flyg: QR168 ARN→DOH 2026-11-12 14:55”); sidan Flyg lägger in dem åt dig.",

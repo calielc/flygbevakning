@@ -59,6 +59,14 @@
   },
   "options": {
     "step": {
+      "init": {
+        "title": "Innstillinger",
+        "menu_options": {
+          "extras": "Varsler, navigasjon og Live Activity",
+          "notify": "Hvem som får varsler",
+          "airport": "Flyplass og kalendere"
+        }
+      },
       "airport": {
         "title": "Flyplass og kalendere",
         "description": "Fly som går fra eller lander på hjemmeflyplassen din følges. De finnes i kalenderne du velger (en linje som “Fly: QR168 ARN→DOH 2026-11-12 14:55”); siden Fly legger dem inn for deg.",
