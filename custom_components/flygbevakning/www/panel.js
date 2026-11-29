@@ -305,7 +305,8 @@ class FlygbevakningPanel extends HTMLElement {
             ? esc(this.t("watch_starts", { t: `${dag(d.bevakning_startar)} ${hm(d.bevakning_startar)}` }))
             : d.uppdaterad ? esc(this.t("updated", { t: hm(d.uppdaterad) })) : ""
         } ${esc(this.t("auto_refresh"))}</p>
-        <div class="knappar"><button class="btn sek" id="nu" ${this._busy ? "disabled" : ""}>${this._busy ? esc(this._busy) : esc(this.t("refresh_now"))}</button></div>
+        <div class="knappar"><button class="btn sek" id="nu" ${this._busy ? "disabled" : ""}>${this._busy ? esc(this._busy) : esc(this.t("refresh_now"))}</button>
+          ${d.fr24_url ? `<a class="btn sek" href="${esc(d.fr24_url)}" target="_blank" rel="noopener">Flightradar24 ↗</a>` : ""}</div>
       </div>`;
   }
 
@@ -343,6 +344,7 @@ class FlygbevakningPanel extends HTMLElement {
         .chip.on, .btn { background: var(--primary-color); color: var(--text-primary-color, #fff); }
         .btn.sek { background: transparent; color: var(--primary-color); }
         .btn:disabled { opacity: .5; cursor: default; }
+        a.btn { text-decoration: none; display: inline-block; }
         .knappar { display:flex; flex-wrap:wrap; gap:8px; margin-top: 8px; }
         textarea { width:100%; box-sizing:border-box; min-height:60px; font: inherit; padding:8px; border-radius:8px; border:1px solid var(--divider-color,#ccc); background: var(--card-background-color); color: inherit; }
         .ben { position:relative; border:1px solid var(--divider-color,#ddd); border-radius:10px; padding:10px 34px 10px 10px; margin-top:10px; }

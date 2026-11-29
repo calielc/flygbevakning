@@ -827,9 +827,8 @@ class Watcher:
                      "data": {"group": f"flight-{f['nummer']}", "tag": f"flight-{f['nummer']}-{f['datum']}",
                               # Time sensitive: gets through focus modes (e.g. Driving) and can be read out by Siri in CarPlay.
                               "push": {"interruption-level": "time-sensitive"},
-                              # A tap opens the flight on the Flights page; the button opens it in Flightradar24.
-                              "url": page, "clickAction": page,
-                              "actions": [{"action": "URI", "title": "Flightradar24", "uri": self.fr24_url(f)}]}},
+                              # A tap opens the flight on the Flights page (it has a Flightradar24 button).
+                              "url": page, "clickAction": page}},
                     blocking=False,
                 )
             except Exception as err:  # noqa: BLE001

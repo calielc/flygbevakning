@@ -29,7 +29,7 @@ from .const import (
 from .i18n import lang_of, panel_texts, status, t
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.0.0"
+VERSION = "2.1.2"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 
@@ -154,7 +154,7 @@ def _details(hass: HomeAssistant, key: str) -> dict | None:
         "andra": andra, "live": live,
         "handelser": list(reversed(f.get("notiser") or [])),
         "uppdaterad": f.get("uppdaterad"), "bevakning_startar": starts,
-        "flygplats_namn": w.home_name,
+        "flygplats_namn": w.home_name, "fr24_url": w.fr24_url(f),
         "bokning": {"fil": bool(bk.get("fil")), "typ": bk.get("typ"), "kalla": bk.get("kalla")} if bk else None,
     }
 
