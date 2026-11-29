@@ -13,10 +13,11 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
-from homeassistant.core import CoreState, HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.start import async_at_started
 
 from .const import DEFAULTS, DOMAIN, FR24_EVENTS
 from .watcher import Watcher
@@ -74,10 +75,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except Exception:  # noqa: BLE001
         _LOGGER.exception("The Flights page could not be started")
 
-    if hass.state is CoreState.running:
-        hass.async_create_task(_scan())
-    else:
-        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _scan))
+    # Right away when Home Assistant is running, otherwise once it has started (safe to unload either way).
+    entry.async_on_unload(async_at_started(hass, _scan))
     return True
 
 
