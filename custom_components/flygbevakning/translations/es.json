@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Aeropuerto y calendarios",
+        "description": "Se siguen los vuelos que salen o llegan a tu aeropuerto. Se buscan en los calendarios que elijas (una línea como “Vuelo: QR168 ARN→DOH 2026-11-12 14:55”); la página Vuelos los añade por ti.",
+        "data": {
+          "airport": "Aeropuerto (código IATA, p. ej. ARN)",
+          "airport_name": "Nombre en los textos (p. ej. Barajas)",
+          "location": "Lugar en el calendario (p. ej. Aeropuerto de Madrid)",
+          "calendars": "Calendarios a seguir",
+          "save_calendar": "Calendario para vuelos nuevos (página Vuelos)",
+          "hours_before": "Estar en el aeropuerto antes de la salida"
+        }
+      },
+      "notify": {
+        "title": "Teléfonos y viajeros",
+        "description": "Los teléfonos elegidos aquí reciben avisos de todos los vuelos. Añade viajeros para elegir teléfonos por persona en el siguiente paso: un vuelo se asocia por el nombre antes de los dos puntos del título (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Teléfonos que reciben todos los vuelos",
+          "travelers": "Viajeros (nombres, opcional)"
+        }
+      },
+      "travelers": {
+        "title": "Teléfonos por viajero",
+        "description": "Elige qué teléfonos reciben avisos cuando viaja cada persona ({names}). Déjalo vacío si solo deben avisarse los teléfonos de todos los vuelos."
+      },
+      "extras": {
+        "title": "Tiempo de viaje y extras",
+        "description": "“Hora de salir” usa la integración Waze Travel Time (sin clave) para el trayecto en coche desde tu zona de casa al aeropuerto: antes de las salidas (y al dejar a alguien) y, según el aterrizaje estimado, para recoger. Flightradar24 (HACS) añade despegue, aterrizaje y puerta en directo. Una tarea de IA lee reservas de imágenes y PDF en la página Vuelos.",
+        "data": {
+          "origin": "Salir desde (zona)",
+          "airport_coords": "Ubicación del aeropuerto (se busca sola, ajústala si hace falta)",
+          "pickup_margin": "Recoger: estar allí este tiempo tras el aterrizaje",
+          "leave_lead": "Avisar este tiempo antes de la hora de salir",
+          "ai_task": "Tarea de IA para leer reservas (opcional)",
+          "categories": "Avisos que se envían",
+          "flightradar24": "Usar Flightradar24 (integración HACS) si está instalada",
+          "other_airports": "Puerta y cinta en el otro aeropuerto (si tiene panel abierto)",
+          "gate": "Puerta del panel de Swedavia",
+          "baggage": "Cinta y maletas del panel de Swedavia",
+          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Escribe un código IATA de tres letras, p. ej. ARN."
+    },
+    "abort": {
+      "already_configured": "Flight Watch ya está configurado. Cámbialo en Configurar.",
+      "single_instance_allowed": "Flight Watch ya está configurado. Cámbialo en Configurar."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Aeropuerto y calendarios",
+        "description": "Se siguen los vuelos que salen o llegan a tu aeropuerto. Se buscan en los calendarios que elijas (una línea como “Vuelo: QR168 ARN→DOH 2026-11-12 14:55”); la página Vuelos los añade por ti.",
+        "data": {
+          "airport": "Aeropuerto (código IATA, p. ej. ARN)",
+          "airport_name": "Nombre en los textos (p. ej. Barajas)",
+          "location": "Lugar en el calendario (p. ej. Aeropuerto de Madrid)",
+          "calendars": "Calendarios a seguir",
+          "save_calendar": "Calendario para vuelos nuevos (página Vuelos)",
+          "hours_before": "Estar en el aeropuerto antes de la salida"
+        }
+      },
+      "notify": {
+        "title": "Teléfonos y viajeros",
+        "description": "Los teléfonos elegidos aquí reciben avisos de todos los vuelos. Añade viajeros para elegir teléfonos por persona en el siguiente paso: un vuelo se asocia por el nombre antes de los dos puntos del título (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Teléfonos que reciben todos los vuelos",
+          "travelers": "Viajeros (nombres, opcional)"
+        }
+      },
+      "travelers": {
+        "title": "Teléfonos por viajero",
+        "description": "Elige qué teléfonos reciben avisos cuando viaja cada persona ({names}). Déjalo vacío si solo deben avisarse los teléfonos de todos los vuelos."
+      },
+      "extras": {
+        "title": "Tiempo de viaje y extras",
+        "description": "“Hora de salir” usa la integración Waze Travel Time (sin clave) para el trayecto en coche desde tu zona de casa al aeropuerto: antes de las salidas (y al dejar a alguien) y, según el aterrizaje estimado, para recoger. Flightradar24 (HACS) añade despegue, aterrizaje y puerta en directo. Una tarea de IA lee reservas de imágenes y PDF en la página Vuelos.",
+        "data": {
+          "origin": "Salir desde (zona)",
+          "airport_coords": "Ubicación del aeropuerto (se busca sola, ajústala si hace falta)",
+          "pickup_margin": "Recoger: estar allí este tiempo tras el aterrizaje",
+          "leave_lead": "Avisar este tiempo antes de la hora de salir",
+          "ai_task": "Tarea de IA para leer reservas (opcional)",
+          "categories": "Avisos que se envían",
+          "flightradar24": "Usar Flightradar24 (integración HACS) si está instalada",
+          "other_airports": "Puerta y cinta en el otro aeropuerto (si tiene panel abierto)",
+          "gate": "Puerta del panel de Swedavia",
+          "baggage": "Cinta y maletas del panel de Swedavia",
+          "swedavia": "Seguir horas y estado de Swedavia en vez de Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Escribe un código IATA de tres letras, p. ej. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Retrasos y nuevas horas",
+        "progress": "Estado, despegue y aterrizaje",
+        "gate": "Puerta y facturación",
+        "baggage": "Cinta y maletas",
+        "reminder": "Seguimiento iniciado y una hora antes del aterrizaje",
+        "leave": "Hora de salir hacia el aeropuerto (salida, dejar, recoger)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Próximo vuelo"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Actualizar",
+      "description": "Leer ahora los calendarios y los paneles."
+    },
+    "details": {
+      "name": "Detalles de Flightradar24",
+      "description": "Puerta, cinta y terminal que tiene Flightradar24 de un vuelo seguido.",
+      "fields": {
+        "flight": {
+          "name": "Número de vuelo",
+          "description": "Número de vuelo"
+        }
+      }
+    }
+  }
+}

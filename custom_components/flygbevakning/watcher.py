@@ -1,0 +1,821 @@
+"""The flight watcher: finds flights in calendars, follows them and sends notifications."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import logging
+import re
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import aiohttp
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import (
+    AENA_URL, AVINOR_URL, BEFORE_LANDING, BOARD, CACHE, CONF_AIRPORT, CONF_AIRPORT_NAME, CONF_BAGGAGE,
+    CONF_AIRPORT_COORDS, CONF_CALENDARS, CONF_CATEGORIES, CONF_FR24, CONF_LEAVE_LEAD, CONF_ORIGIN, CONF_PICKUP_MARGIN,
+    NOMINATIM, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
+    CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
+    FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
+    SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
+)
+from .i18n import lang_of, status, t
+from .sources import (
+    _epoch, _hm, _num, _utc, candidates, find_on_board, norm_aena, norm_dxb, norm_hamad, norm_kef, parse_avinor,
+    parse_flight, parse_fr24, parse_fra, parse_lgw, parse_ltn, parse_saw,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+Line = tuple[str, str]  # (category, text)
+
+
+class Watcher:
+    def __init__(self, hass: HomeAssistant, conf: dict) -> None:
+        self.hass = hass
+        self.conf = conf
+        self.store = Store(hass, 1, f"{DOMAIN}.flyg")
+        self._remote_cache: dict[str, tuple[dt.datetime, Any]] = {}
+        self.flights: dict[str, dict] = {}  # key "QR168_2026-11-12_departures"
+        self._cache: dict[tuple[str, str], tuple[dt.datetime, list]] = {}
+        self._airport_xy: tuple[float, float] | None = None
+
+    # ---- helpers
+    @property
+    def lang(self) -> str:
+        return lang_of(self.hass)
+
+    @property
+    def home(self) -> str:
+        return self.conf[CONF_AIRPORT].upper()
+
+    @property
+    def home_name(self) -> str:
+        return self.conf.get(CONF_AIRPORT_NAME) or self.home
+
+    @property
+    def swedavia_ok(self) -> bool:
+        return self.home in SWEDAVIA_AIRPORTS
+
+    def _t(self, key: str, **kw) -> str:
+        return t(self.lang, key, **kw)
+
+    def _status(self, raw: str | None) -> str | None:
+        return status(self.lang, raw, STATUS_KEY)
+
+    def _prev(self, x) -> str:
+        return self._t("prev", x=x) if x else ""
+
+    async def async_load(self) -> None:
+        self.flights = (await self.store.async_load()) or {}
+
+    def _save(self) -> None:
+        self.store.async_delay_save(lambda: self.flights, 5)
+        async_dispatcher_send(self.hass, SIGNAL)
+
+    # ---- calendars
+    async def scan_calendars(self) -> None:
+        comp = self.hass.data.get("calendar")
+        now = dt_util.now()
+        start, end = now - dt.timedelta(days=1), now + dt.timedelta(days=60)
+        seen = set()
+        for eid in self.conf.get(CONF_CALENDARS) or []:
+            ent = comp.get_entity(eid) if comp else None
+            if ent is None:
+                continue
+            try:
+                evs = await ent.async_get_events(self.hass, start, end)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Could not read %s: %s", eid, err)
+                continue
+            for ev in evs:
+                m = MARKER.search(ev.description or "")
+                if not m:
+                    continue
+                num, src, dst, day, hhmm, o_day, o_hhmm = m.groups()
+                kind = "departures" if src == self.home else "arrivals" if dst == self.home else None
+                if not kind:
+                    continue
+                key = f"{num}_{day}_{kind}"
+                seen.add(key)
+                h, mi = map(int, hhmm.split(":"))
+                sched = dt_util.start_of_local_day(dt.date.fromisoformat(day)).replace(hour=h, minute=mi)
+                who = (ev.summary or "").split(":", 1)[0].strip() if ":" in (ev.summary or "") else ""
+                f = self.flights.setdefault(key, {"senast": None, "notiser": []})
+                f.update(nummer=num, fran=src, till=dst, datum=day, typ=kind, planerad_lokal=sched.isoformat(),
+                         titel=ev.summary, vem=who, kalender=eid,
+                         andra_lokal=f"{o_day} {o_hhmm}" if o_day and o_hhmm else f.get("andra_lokal"))
+        # Forget flights that are no longer in the calendar and have passed.
+        for key in list(self.flights):
+            f = self.flights[key]
+            sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+            if key not in seen and (not sched or sched < now - dt.timedelta(days=3)):
+                self.flights.pop(key)
+        self._save()
+
+    # ---- Swedavia
+    async def _board(self, kind: str, day: str) -> list[dict]:
+        now = dt_util.utcnow()
+        hit = self._cache.get((kind, day))
+        if hit and now - hit[0] < CACHE:
+            return hit[1]
+        url = BOARD.format(kind=kind, lang="sv" if self.lang == "sv" else "en", airport=self.home, date=day)
+        sess = async_get_clientsession(self.hass)
+        async with sess.get(url, headers={"Accept": "application/json"}, timeout=aiohttp.ClientTimeout(total=30)) as r:
+            r.raise_for_status()
+            data = await r.json(content_type=None)
+        board = data.get("flights") or []
+        self._cache[(kind, day)] = (now, board)
+        return board
+
+    def _swedavia_full(self) -> bool:
+        return bool(self.conf.get(CONF_SWEDAVIA)) and self.swedavia_ok
+
+    def _due(self, f: dict, now: dt.datetime) -> bool:
+        sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+        if not sched:
+            return False
+        if f.get("fr24_klar") and (f["typ"] == "departures" or not self.conf.get(CONF_BAGGAGE) or f.get("bagage_klar")):
+            return False
+        if (f["typ"] == "departures" and (f.get("senast") or {}).get("faktisk")
+                and not self._swedavia_full() and not self.conf.get(CONF_OTHER_AIRPORTS)):
+            return False
+        last = f.get("senast") or {}
+        code = last.get("status_kod")
+        if code == "CAN" or (f["typ"] == "departures" and code == "ACT"):
+            return False  # cancelled or departed
+        if f["typ"] == "arrivals" and last.get("forsta_vaskan"):
+            return False  # landed and the bags are coming
+        return sched - WATCH_BEFORE <= now <= sched + WATCH_AFTER
+
+    # ---- Flightradar24
+    def _fr24_ok(self) -> bool:
+        return bool(self.conf.get(CONF_FR24)) and self.hass.states.get(FR24_ADD) is not None
+
+    def fr24_flight(self, number: str) -> dict | None:
+        st = self.hass.states.get(FR24_TRACKED)
+        for fl in (st.attributes.get("flights") or []) if st else []:
+            if isinstance(fl, dict) and str(fl.get("flight_number") or "").upper() == number:
+                return fl
+        return None
+
+    def _fr24_tracked(self) -> set[str]:
+        st = self.hass.states.get(FR24_TRACKED)
+        out = set()
+        for fl in (st.attributes.get("flights") or []) if st else []:
+            if isinstance(fl, dict):
+                out |= {str(fl.get("flight_number") or "").upper(), str(fl.get("callsign") or "").upper()}
+        return out
+
+    async def _fr24_set(self, entity: str, number: str) -> None:
+        await self.hass.services.async_call("text", "set_value", {"entity_id": entity, "value": number}, blocking=True)
+
+    async def fr24_sync(self, now: dt.datetime) -> None:
+        """Add flights to Flightradar24 as they approach, remove them when done."""
+        if not self._fr24_ok():
+            return
+        tracked = self._fr24_tracked()
+        for f in self.flights.values():
+            sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+            if not sched:
+                continue
+            num = f["nummer"]
+            if f.get("fr24_klar") or now > sched + dt.timedelta(hours=8):
+                if f.get("fr24") and num in tracked:
+                    await self._fr24_set(FR24_REMOVE, num)
+                f["fr24"] = None
+                continue
+            if sched - FR24_BEFORE[f["typ"]] <= now and num not in tracked:
+                last = dt_util.parse_datetime(f.get("fr24_forsok") or "") if f.get("fr24_forsok") else None
+                if last and now - last < dt.timedelta(minutes=30):
+                    continue
+                f["fr24_forsok"] = now.isoformat()
+                try:
+                    await self._fr24_set(FR24_ADD, num)
+                    f["fr24"] = "tracked"
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Could not add %s to Flightradar24: %s", num, err)
+
+    def fr24_line(self, kind: str, ev: str, data: dict) -> Line | None:
+        org = data.get("airport_origin_city") or data.get("airport_origin_name") or self._t("fr_origin")
+        dst = data.get("airport_destination_city") or data.get("airport_destination_name") or self._t("fr_dest")
+        eta = _epoch(data.get("time_estimated_arrival"))
+        if ev == "left_gate":
+            return ("progress", self._t("fr_left_gate", org=org))
+        if ev == "took_off":
+            dep = _epoch(data.get("time_real_departure"))
+            txt = self._t("fr_took_off", org=org) + (f" {_hm(dep)}" if dep else "")
+            return ("progress", txt + (self._t("fr_eta", time=_hm(eta), dst=dst) if eta else ""))
+        if ev == "landed":
+            if kind == "arrivals" and self._swedavia_full():
+                return None  # Swedavia reports the landing at home
+            real = _epoch(data.get("time_real_arrival"))
+            place = self.home_name if kind == "arrivals" else dst
+            return ("progress", self._t("fr_landed", place=place, time=_hm(real or dt_util.utcnow())))
+        if ev == "arrived_gate":
+            return ("progress", self._t("fr_at_gate", place=self.home_name if kind == "arrivals" else dst))
+        return None
+
+    async def on_fr24(self, event) -> None:
+        kind_ev = FR24_EVENTS.get(event.event_type)
+        data = event.data or {}
+        num = str(data.get("flight_number") or "").upper()
+        now = dt_util.now()
+        for f in self.flights.values():
+            sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+            if f["nummer"] != num or not sched or abs(sched - now) > dt.timedelta(hours=20):
+                continue
+            seen = f.setdefault("fr24_handelser", [])
+            if kind_ev in seen:
+                continue
+            seen.append(kind_ev)
+            if (f["typ"] == "arrivals" and kind_ev == "arrived_gate") or (f["typ"] == "departures" and kind_ev == "landed"):
+                f["fr24_klar"] = True
+            line = self.fr24_line(f["typ"], kind_ev, data)
+            if line:
+                await self._log_and_notify(f, [line], now, "fr24")
+        self._save()
+
+    # ---- changes against the last reading
+    def changes(self, old: dict | None, new: dict, kind: str) -> list[Line]:
+        old = old or {}
+        out: list[Line] = []
+        word = self._t("word_departure" if kind == "departures" else "word_landing")
+        sched = _utc(new["planerad"])
+        est, old_est = _utc(new["beraknad"]), _utc(old.get("beraknad"))
+        if est and sched and not new["faktisk"]:
+            diff = round((est - sched).total_seconds() / 60)
+            moved = abs((est - old_est).total_seconds() / 60) if old_est else abs(diff)
+            if moved >= DELAY_NOTIFY_MIN and abs(diff) >= DELAY_NOTIFY_MIN:
+                sign = "+" if diff > 0 else "−"
+                out.append(("delay", self._t("new_est", word=word, est=_hm(est), sched=_hm(sched), diff=f"{sign}{abs(diff)}")))
+            elif old_est and moved >= DELAY_NOTIFY_MIN:
+                out.append(("delay", self._t("back_on_time", word=word, est=_hm(est))))
+        if new["status"] and new["status"] != old.get("status") and new["status_kod"] not in ("SCH",):
+            out.append(("progress", new["status"]))
+        if kind == "departures":
+            if new["gate"] and new["gate"] != old.get("gate"):
+                out.append(("gate", self._t("gate", gate=new["gate"]) + self._prev(old.get("gate"))))
+            if new["gate_status"] and new["gate_status"] != old.get("gate_status"):
+                out.append(("gate", new["gate_status"]))
+        else:
+            if new["bagageband"] and new["bagageband"] != old.get("bagageband"):
+                out.append(("baggage", self._t("belt", belt=new["bagageband"])))
+            if new["forsta_vaskan"] and not old.get("forsta_vaskan"):
+                out.append(("baggage", self._t("first_bag", time=_hm(_utc(new["forsta_vaskan"])))))
+        return out
+
+    async def baggage(self, f: dict, now: dt.datetime) -> list[Line]:
+        """Gate (departure/arrival) and baggage (arrival) from Swedavia, when the home airport is a Swedavia one."""
+        if self._swedavia_full() or not self.swedavia_ok:
+            return []
+        want_gate = bool(self.conf.get(CONF_GATE))
+        want_bag = bool(self.conf.get(CONF_BAGGAGE)) and f["typ"] == "arrivals"
+        if not (want_gate or want_bag) or f.get("bagage_klar"):
+            return []
+        last = f.get("senast") or {}
+        when = _utc(last.get("faktisk")) or _utc(last.get("beraknad")) or dt_util.parse_datetime(f["planerad_lokal"])
+        if not when:
+            return []
+        if f["typ"] == "departures":
+            if now < when - dt.timedelta(hours=float(self.conf.get(CONF_HOURS_BEFORE, 2))):
+                return []
+            if last.get("faktisk") or now > when + dt.timedelta(hours=1):
+                f["bagage_klar"] = True
+                return []
+        else:
+            if now < when - dt.timedelta(minutes=30):
+                return []
+            if now > when + dt.timedelta(hours=2):
+                f["bagage_klar"] = True
+                return []
+        try:
+            raw = find_on_board(await self._board(f["typ"], f["datum"]), f["nummer"])
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Swedavia could not be read for %s: %s", f["nummer"], err)
+            return []
+        if raw is None:
+            return []
+        row = parse_flight(raw, f["typ"], self.lang)
+        old = f.setdefault("bagage", {})
+        # Shared memory with the main watcher: what has been reported is not sent again.
+        sent = f.setdefault("meddelat", {})
+        for k_old, k_sent in (("band", "bagageband"), ("gate", "gate"), ("gate_status", "gate_status"), ("forsta", "forsta_vaskan")):
+            if sent.get(k_sent):
+                old[k_old] = sent[k_sent]
+        lines: list[Line] = []
+        if want_gate and row["gate"] and row["gate"] != old.get("gate"):
+            key = "gate" if f["typ"] == "departures" else "plane_gate"
+            lines.append(("gate", self._t(key, gate=row["gate"]) + self._prev(old.get("gate"))))
+            old["gate"] = sent["gate"] = row["gate"]
+        if want_gate and f["typ"] == "departures" and row["gate_status"] and row["gate_status"] != old.get("gate_status"):
+            old["gate_status"] = sent["gate_status"] = row["gate_status"]
+            lines.append(("gate", row["gate_status"]))
+        if not want_bag:
+            return lines
+        bag = raw.get("baggage") or {}
+        if bag.get("baggageClaimUnit") and bag["baggageClaimUnit"] != old.get("band"):
+            lines.append(("baggage", self._t("belt", belt=bag["baggageClaimUnit"]) + self._prev(old.get("band"))))
+            old["band"] = sent["bagageband"] = bag["baggageClaimUnit"]
+        if bag.get("firstBagUtc") and not old.get("forsta"):
+            old["forsta"] = sent["forsta_vaskan"] = bag["firstBagUtc"]
+            lines.append(("baggage", self._t("first_bag", time=_hm(_utc(bag["firstBagUtc"])))))
+        elif bag.get("estimatedFirstBagUtc") and not old.get("forsta") and bag["estimatedFirstBagUtc"] != old.get("beraknad_forsta"):
+            old["beraknad_forsta"] = bag["estimatedFirstBagUtc"]
+            lines.append(("baggage", self._t("first_bag_est", time=_hm(_utc(bag["estimatedFirstBagUtc"])))))
+        if bag.get("lastBagUtc") and not old.get("sista"):
+            old["sista"] = bag["lastBagUtc"]
+            f["bagage_klar"] = True
+            lines.append(("baggage", self._t("all_bags", time=_hm(_utc(bag["lastBagUtc"])))))
+        return lines
+
+    def _fr24_details_sync(self, flight_id: str) -> dict | None:
+        from FlightRadarAPI import Flight  # comes with the Flightradar24 integration
+
+        coords = list((self.hass.data.get("flightradar24") or {}).values())
+        if not coords:
+            return None
+        client = coords[0].flight._client  # same client (and rate limits) as the integration
+        data = [None] * 20
+        data[13] = []
+        return client.get_flight_details(Flight(flight_id, data))
+
+    async def fr24_details(self, number: str) -> dict:
+        fl = self.fr24_flight(number)
+        if not fl or not fl.get("id"):
+            return {}
+        det = await self.hass.async_add_executor_job(self._fr24_details_sync, fl["id"])
+        ap = (det or {}).get("airport") or {}
+        return {side: (ap.get(side) or {}).get("info") for side in ("origin", "destination")}
+
+    async def _fetch(self, key: str, url: str, kind: str = "json", method: str = "GET") -> Any:
+        """Fetch a board with a cache (the same board is shared by several flights)."""
+        hit = self._remote_cache.get(key)
+        if hit and dt_util.utcnow() - hit[0] < CACHE:
+            return hit[1]
+        sess = async_get_clientsession(self.hass)
+        kw: dict[str, Any] = {"timeout": aiohttp.ClientTimeout(total=40)}
+        if method == "POST":
+            kw["data"] = b""
+        async with sess.request(method, url, **kw) as r:
+            r.raise_for_status()
+            data = await r.json(content_type=None) if kind == "json" else await r.text()
+        self._remote_cache[key] = (dt_util.utcnow(), data)
+        return data
+
+    async def _remote_rows(self, apt: str, kind: str, number: str, day: dt.datetime) -> list[dict]:
+        """Rows for the flight from the other airport's own board, normalised."""
+        src = REMOTE[apt]["kalla"]
+        nums = candidates(number)
+        arr = kind == "arrivals"
+        if src == "hamad":
+            start, end = f"{day:%d-%m-%Y}%2000:00:00", f"{day:%d-%m-%Y}%2023:59:59"
+            data = await self._fetch(f"doh_{kind}_{number}_{day:%Y%m%d}", HAMAD.format(kind=kind, start=start, end=end, num=number))
+            return [norm_hamad(x) for x in data.get("flights") or [] if _num(x.get("flightNumber")) in nums]
+        if src == "kef":
+            page = await self._fetch("kef", KEF_URL, "text")
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S)
+            rows: list[dict] = []
+
+            def walk(o: Any) -> None:
+                if isinstance(o, dict):
+                    if "flightNumber" in o and "belt" in o:
+                        rows.append(o)
+                    for v in o.values():
+                        walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        walk(v)
+                elif isinstance(o, str) and o[:1] in "[{" and "flightNumber" in o:
+                    try:
+                        walk(json.loads(o))  # the board is embedded as JSON text in the page
+                    except ValueError:
+                        pass
+
+            walk(json.loads(m.group(1)) if m else {})
+            return [norm_kef(x) for x in rows if _num(x.get("flightNumber")) in nums and bool(x.get("arrival")) == arr]
+        if src == "dxb":
+            data = await self._fetch("dxb", DXB_URL)
+            flag = "A" if arr else "D"
+            out = []
+            for x in data.get("Flights") or []:
+                if x.get("arrivalDepartureFlag") != flag or (x.get("homePort") and x["homePort"] != apt):
+                    continue
+                codes = {_num(x.get("flightNumber"))} | {_num(c) for c in str(x.get("jointFlightNumber") or "").split("\t")}
+                if codes & nums:
+                    when = _utc(x.get("scheduledOnblockTime") if arr else x.get("scheduledoffblockTime"))
+                    if when is None or abs(when - day) < dt.timedelta(hours=14):
+                        out.append(norm_dxb(x))
+            return out
+        if src == "aena":
+            data = await self._fetch(f"aena_{apt}_{kind}", AENA_URL.format(apt=apt, typ="L" if arr else "S"), method="POST")
+            want = f"{day:%d/%m/%Y}"
+            out = []
+            for x in data or []:
+                codes = {_num(f"{x.get(k) or ''}{x.get('numVuelo') or ''}") for k in ("iataCompania", "compania", "oaciCompania")}
+                if codes & nums and x.get("fecha") == want:
+                    out.append(norm_aena(x))
+            return out
+        if src == "lgw":
+            page = await self._fetch(f"lgw_{kind}", LGW_URL + ("" if arr else "?destination=D"), "text")
+            rows_lgw = parse_lgw(page, kind)
+            return [rows_lgw[n] for n in nums if n in rows_lgw][:1]
+        if src == "fra":
+            # The board gives at most 50 flights (~1 h) per call: start just before the expected time.
+            frm = (day - dt.timedelta(minutes=40)).astimezone(dt.timezone.utc)
+            frm = frm.replace(minute=frm.minute - frm.minute % 10, second=0, microsecond=0)
+            data = await self._fetch(f"fra_{kind}_{frm:%Y%m%d%H%M}", FRA_URL.format(kind=kind, time=f"{frm:%Y-%m-%dT%H:%M:%S.000Z}"))
+            row = parse_fra({kind: data}, kind, number, day)
+            return [row] if row else []
+        if src == "avinor":
+            xml = await self._fetch(f"avinor_{apt}_{kind}", AVINOR_URL.format(apt=apt, dir="A" if arr else "D"), "text")
+            row = parse_avinor(xml, number, day)
+            return [row] if row else []
+        if src == "saw":
+            page = await self._fetch(f"saw_{number}", SAW_URL.format(num=number), "text")
+            row = parse_saw(page, kind, number, day)
+            return [row] if row else []
+        if src == "ltn":
+            if not arr:
+                return []  # Luton's board only shows arrivals
+            page = await self._fetch("ltn", LTN_URL, "text")
+            listed = set(re.findall(r"fltnmbr=([A-Z0-9]+)", page))
+            hit = next((n for n in nums if n in listed), None)
+            if not hit:
+                return []
+            det = await self._fetch(f"ltn_{hit}", f"{LTN_URL}/flight-detail?fltnmbr={hit}", "text")
+            return [parse_ltn(det)]
+        return []
+
+    def _remote_local(self, t: dt.datetime | None, apt: str) -> str | None:
+        if not t:
+            return None
+        info = REMOTE[apt]
+        return self._t("local_time", time=t.astimezone(ZoneInfo(info["tz"])).strftime("%H:%M"), name=info["namn"])
+
+    def remote_lines(self, n: dict, kind: str, old: dict, apt: str) -> list[Line]:
+        name = REMOTE[apt]["namn"]
+        out: list[Line] = []
+        if kind == "departures":
+            if n.get("disk") and n["disk"] != old.get("disk"):
+                old["disk"] = n["disk"]
+                out.append(("gate", self._t("checkin", name=name, desk=n["disk"])))
+            if n.get("gate") and n["gate"] != old.get("gate"):
+                opens = self._remote_local(n.get("oppnar"), apt)
+                term = self._t("terminal_part", t=n["terminal"]) if n.get("terminal") else ""
+                out.append(("gate", f"{name}: " + self._t("gate", gate=n["gate"]) + term + self._prev(old.get("gate"))
+                            + (self._t("opens", time=opens) if opens else "")))
+                old["gate"] = n["gate"]
+        elif n.get("bagage") and n["bagage"] != old.get("bagage"):
+            out.append(("baggage", f"{name}: " + self._t("belt", belt=n["bagage"]) + self._prev(old.get("bagage"))))
+            old["bagage"] = n["bagage"]
+        st = n.get("status")
+        if st and st not in ("Scheduled", "On Time", "Estimated") and st != old.get("status"):
+            old["status"] = st
+            out.append(("progress", f"{name}: {self._status(st)}"))
+        return out
+
+    def _other_end(self, f: dict, apt: str) -> dt.datetime:
+        """When the flight departs from / lands at the other airport."""
+        if f.get("andra_lokal"):
+            try:
+                naive = dt.datetime.strptime(f["andra_lokal"], "%Y-%m-%d %H:%M")
+                return naive.replace(tzinfo=ZoneInfo(REMOTE[apt]["tz"]))
+            except (ValueError, KeyError):
+                pass
+        fl = self.fr24_flight(f["nummer"])
+        if fl:
+            side = "departure" if f["typ"] == "arrivals" else "arrival"
+            when = _epoch(fl.get(f"time_scheduled_{side}"))
+            if when:
+                return when
+        sched = dt_util.parse_datetime(f["planerad_lokal"])
+        dur = dt.timedelta(hours=REMOTE[apt]["timmar"])  # rough: flight time to/from Stockholm
+        return sched - dur if f["typ"] == "arrivals" else sched + dur
+
+    async def remote_info(self, f: dict, now: dt.datetime) -> list[Line]:
+        """Gate/check-in when departing from, and baggage belt when arriving at, airports with their own board."""
+        if not self.conf.get(CONF_OTHER_AIRPORTS):
+            return []
+        apt = f["fran"] if f["typ"] == "arrivals" else f["till"]
+        if apt not in REMOTE:
+            return []
+        old = f.setdefault("fjarr", f.pop("doha", {}) if apt == "DOH" else {})
+        if old.get("klar"):
+            return []
+        mid = self._other_end(f, apt)
+        if f["typ"] == "arrivals":  # departure from there: from check-in until just after take-off
+            lo, hi = mid - dt.timedelta(hours=5.5), mid + dt.timedelta(hours=2.5)
+        else:  # landing there: around the landing until the bags are out
+            lo, hi = mid - dt.timedelta(hours=2.5), mid + dt.timedelta(hours=2.5)
+        if now < lo:
+            return []
+        if now > hi + dt.timedelta(hours=1):
+            old["klar"] = True
+            return []
+        kind = "departures" if f["typ"] == "arrivals" else "arrivals"
+        day = mid.astimezone(ZoneInfo(REMOTE[apt]["tz"]))
+        try:
+            rows = await self._remote_rows(apt, kind, f["nummer"], day)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("The board in %s could not be read for %s: %s", apt, f["nummer"], err)
+            return []
+        if not rows:
+            return []
+        n = rows[0]
+        lines = self.remote_lines(n, kind, old, apt)
+        if kind == "departures" and n.get("lyft"):
+            old["klar"] = True
+        if kind == "arrivals" and (n.get("klar") or (n.get("landat") and old.get("bagage"))):
+            old["klar"] = True
+        return lines
+
+    async def dest_info(self, f: dict) -> list[Line]:
+        """Gate and baggage belt at the destination (departures from home), from Flightradar24."""
+        if f["typ"] != "departures" or not self.conf.get(CONF_OTHER_AIRPORTS) or f.get("fr24_klar") or f["till"] in REMOTE:
+            return []  # airports with their own board are handled by remote_info
+        fl = self.fr24_flight(f["nummer"])
+        if not fl or fl.get("tracked_type") != "live" or not fl.get("id") or not fl.get("time_real_departure"):
+            return []
+        try:
+            det = await self.hass.async_add_executor_job(self._fr24_details_sync, fl["id"])
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Flightradar24 details failed for %s: %s", f["nummer"], err)
+            return []
+        info = (((det or {}).get("airport") or {}).get("destination") or {}).get("info") or {}
+        city = fl.get("airport_destination_city") or f["till"]
+        old = f.setdefault("destination", {})
+        lines: list[Line] = []
+        if info.get("gate") and info["gate"] != old.get("gate"):
+            lines.append(("gate", f"{city}: " + self._t("plane_gate", gate=info["gate"]) + self._prev(old.get("gate"))))
+            old["gate"] = info["gate"]
+        if info.get("baggage") and info["baggage"] != old.get("bagage"):
+            lines.append(("baggage", f"{city}: " + self._t("belt", belt=info["baggage"]) + self._prev(old.get("bagage"))))
+            old["bagage"] = info["baggage"]
+        return lines
+
+    # ---- the 5-minute loop
+    async def poll(self, *_: Any) -> None:
+        now = dt_util.now()
+        try:
+            await self.fr24_sync(now)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Flightradar24 sync failed: %s", err)
+        for key, f in list(self.flights.items()):
+            try:
+                await self._poll_one(key, f, now)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Watching %s failed", key)
+        self._save()
+
+    async def _poll_one(self, key: str, f: dict, now: dt.datetime) -> None:
+        await self.leave_check(f, now)
+        other = await self.remote_info(f, now)  # its own time window
+        if other:
+            await self._log_and_notify(f, other, now, (f["fran"] if f["typ"] == "arrivals" else f["till"]).lower())
+        if not self._due(f, now):
+            return
+        # Interval: denser the closer (every 5 min within 6 h, otherwise every 30).
+        sched = dt_util.parse_datetime(f["planerad_lokal"])
+        if abs(sched - now) > dt.timedelta(hours=6) and now.minute % 30 >= 5:
+            return
+        bag_lines = await self.baggage(f, now) + await self.dest_info(f)
+        if bag_lines:
+            await self._log_and_notify(f, bag_lines, now, "swedavia")
+        if f.get("fr24_klar"):
+            return
+        if self._swedavia_full():
+            try:
+                raw = find_on_board(await self._board(f["typ"], f["datum"]), f["nummer"])
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Swedavia could not be read for %s: %s", key, err)
+                return
+            if raw is None:
+                return
+            new = parse_flight(raw, f["typ"], self.lang)
+        else:
+            fl = self.fr24_flight(f["nummer"])
+            if fl is None:
+                return
+            new = parse_fr24(fl, f["typ"])
+        # Compare with what has already been reported (also by the baggage watcher): no double notifications.
+        seen = dict(f["senast"]) if f.get("senast") else None
+        sent = f.setdefault("meddelat", {})
+        if seen is not None:
+            for k in ("bagageband", "gate", "gate_status", "forsta_vaskan"):
+                if sent.get(k):
+                    seen[k] = sent[k]
+        lines = self.changes(seen, new, f["typ"])
+        for k in ("bagageband", "gate", "gate_status", "forsta_vaskan"):
+            if new.get(k):
+                sent[k] = new[k]
+        first = f.get("senast") is None
+        f["senast"] = new
+        f["uppdaterad"] = now.isoformat()
+        if first:
+            lines = [("reminder", self._intro(f, new)), *lines]
+        # An hour before the (estimated) landing at home.
+        land = _utc(new["beraknad"]) or _utc(new["planerad"])
+        if f["typ"] == "arrivals" and land and not new["faktisk"] and not f.get("timme_kvar"):
+            left = land - dt_util.utcnow()
+            if dt.timedelta(0) < left <= BEFORE_LANDING:
+                f["timme_kvar"] = True
+                term = new.get("terminal")
+                term = self._t("terminal_part", t=term[1:] if str(term).startswith("T") else term) if term else ""
+                lines.append(("reminder", self._t("lands_in", min=round(left.total_seconds() / 60), time=_hm(land)) + term))
+        if lines:
+            await self._log_and_notify(f, lines, now)
+
+    def _intro(self, f: dict, new: dict) -> str:
+        sched = _utc(new["planerad"]) or dt_util.parse_datetime(f["planerad_lokal"])
+        if f["typ"] == "departures":
+            be = sched - dt.timedelta(hours=float(self.conf.get(CONF_HOURS_BEFORE, 2))) if sched else None
+            term = f", {new['terminal']}" if new.get("terminal") else ""
+            return self._t("intro_dep", time=_hm(sched), term=term, airport=self.home_name, be=_hm(be))
+        est = self._t("intro_est", time=_hm(_utc(new["beraknad"]))) if new.get("beraknad") else ""
+        return self._t("intro_arr", time=_hm(sched), est=est)
+
+    # ---- time to leave for the airport (departure, drop-off and pick-up)
+    def _origin_xy(self) -> tuple[float, float] | None:
+        z = self.hass.states.get(self.conf.get(CONF_ORIGIN) or "zone.home")
+        if z and z.attributes.get("latitude") is not None:
+            return float(z.attributes["latitude"]), float(z.attributes["longitude"])
+        return None
+
+    async def airport_xy(self) -> tuple[float, float] | None:
+        c = self.conf.get(CONF_AIRPORT_COORDS) or {}
+        if c.get("latitude") is not None and c.get("longitude") is not None:
+            return float(c["latitude"]), float(c["longitude"])
+        if self._airport_xy:
+            return self._airport_xy
+        self._airport_xy = await lookup_airport(self.hass, self.home, self.home_name)
+        return self._airport_xy
+
+    def _waze_region(self) -> str:
+        cc = str(getattr(self.hass.config, "country", "") or "").upper()
+        return "us" if cc == "US" else "na" if cc in ("CA", "MX") else "il" if cc == "IL" else "au" if cc in ("AU", "NZ") else "eu"
+
+    async def drive_minutes(self) -> int | None:
+        """Driving time from home to the airport in the traffic right now (Waze Travel Time integration)."""
+        if not self.hass.services.has_service("waze_travel_time", "get_travel_times"):
+            return None
+        a, b = self._origin_xy(), await self.airport_xy()
+        if not a or not b:
+            return None
+        try:
+            resp = await self.hass.services.async_call(
+                "waze_travel_time", "get_travel_times",
+                {"origin": f"{a[0]},{a[1]}", "destination": f"{b[0]},{b[1]}", "region": self._waze_region()},
+                blocking=True, return_response=True)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Waze: %s", err)
+            return None
+        times = [r["duration"] for r in (resp or {}).get("routes") or [] if r.get("duration")]
+        return round(min(times)) if times else None
+
+    def _phones_of(self, names: list[str]) -> set[str]:
+        per = self.conf.get(CONF_TRAVELER_NOTIFY) or {}
+        return {p for n in names for p in per.get(n) or []}
+
+    async def leave_check(self, f: dict, now: dt.datetime) -> None:
+        if "leave" not in set(self.conf.get(CONF_CATEGORIES) or []):
+            return
+        last = f.get("senast") or {}
+        if f["typ"] == "departures":
+            sched = _utc(last.get("planerad")) or dt_util.parse_datetime(f["planerad_lokal"])
+            target = sched - dt.timedelta(hours=float(self.conf.get(CONF_HOURS_BEFORE, 2)))
+        else:
+            if last.get("faktisk") and _utc(last["faktisk"]) < now - dt.timedelta(minutes=30):
+                return
+            land = _utc(last.get("faktisk")) or _utc(last.get("beraknad")) or _utc(last.get("planerad")) \
+                or dt_util.parse_datetime(f["planerad_lokal"])
+            target = land + dt.timedelta(minutes=int(self.conf.get(CONF_PICKUP_MARGIN, 15)))
+        if not target or now >= target or target - now > dt.timedelta(hours=4):
+            return
+        drive = f.get("restid") or {}
+        fresh = drive.get("tid") and now - dt_util.parse_datetime(drive["tid"]) < dt.timedelta(minutes=10)
+        if not fresh:
+            mins = await self.drive_minutes()
+            if mins is None:
+                return
+            drive = f["restid"] = {"tid": now.isoformat(), "min": mins}
+        leave = target - dt.timedelta(minutes=drive["min"])
+        lead = dt.timedelta(minutes=int(self.conf.get(CONF_LEAVE_LEAD, 10)))
+        sent = dt_util.parse_datetime(f["aka"]) if f.get("aka") else None
+        # Already told: only again if a delayed landing moved the leave time 15+ min later.
+        if sent and not (f["typ"] == "arrivals" and leave - sent >= dt.timedelta(minutes=15)):
+            return
+        if now < leave - lead:
+            return
+        f["aka"] = leave.isoformat()
+        on_board = self.travelers_of(f)
+        who = f"{f['vem']}: " if f.get("vem") else ""
+        if f["typ"] == "departures":
+            text = self._t("leave_dep", who=who, num=f["nummer"], dep=_hm(sched), leave=_hm(leave),
+                           airport=self.home_name, be=_hm(target), min=drive["min"])
+            phones = self.recipients(f)
+        else:
+            text = self._t("leave_arr", who=who, num=f["nummer"], place=f["fran"], land=_hm(land), leave=_hm(leave),
+                           min=drive["min"])
+            # Pick-up: everyone chosen for all flights or for other travelers, but not those on the plane.
+            mine = self._phones_of(on_board)
+            others = self._phones_of([n for n in self.conf.get(CONF_TRAVELERS) or [] if n not in on_board])
+            phones = [p for p in [*(self.conf.get(CONF_NOTIFY_ALL) or []), *sorted(others)] if p not in mine]
+        if now >= leave:
+            text += " " + self._t("leave_now")
+        f["notiser"] = (f.get("notiser") or [])[-20:] + [{"tid": now.isoformat(), "text": [text], "kalla": "leave"}]
+        title = self._t("leave_title", airport=self.home_name)
+        a, b = self._origin_xy(), await self.airport_xy()
+        maps = f"https://maps.apple.com/?saddr={a[0]},{a[1]}&daddr={b[0]},{b[1]}&dirflg=d" if a and b else None
+        for target_svc in dict.fromkeys(p for p in phones if isinstance(p, str) and "." in p):
+            dom, svc = target_svc.split(".", 1)
+            data = {"tag": f"leave-{f['nummer']}-{f['datum']}", "push": {"interruption-level": "time-sensitive"}}
+            if maps:
+                data["url"] = maps
+            try:
+                await self.hass.services.async_call(dom, svc, {"title": title, "message": text, "data": data}, blocking=False)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Notification to %s failed: %s", target_svc, err)
+
+    # ---- notifications
+    def travelers_of(self, f: dict) -> list[str]:
+        """Travelers named in the event title prefix ("Anna: …", "Anna & Erik: …", "All: …")."""
+        travelers = list(self.conf.get(CONF_TRAVELERS) or [])
+        who = (f.get("vem") or "").casefold()
+        if not who:
+            return []
+        parts = {p.strip() for p in re.split(r"\s*(?:,|&|\+|/)\s*", who) if p.strip()}
+        if parts & {self._t("all").casefold(), "all", "alla", "everyone"}:
+            return travelers
+        return [p for p in travelers if p.casefold() in parts]
+
+    def recipients(self, f: dict) -> list[str]:
+        out = list(self.conf.get(CONF_NOTIFY_ALL) or [])
+        per = self.conf.get(CONF_TRAVELER_NOTIFY) or {}
+        for name in self.travelers_of(f):
+            out += per.get(name) or []
+        return list(dict.fromkeys(x for x in out if isinstance(x, str) and "." in x))
+
+    async def _log_and_notify(self, f: dict, lines: list[Line], now: dt.datetime, source: str | None = None) -> None:
+        entry = {"tid": now.isoformat(), "text": [txt for _, txt in lines]}
+        if source:
+            entry["kalla"] = source
+        f["notiser"] = (f.get("notiser") or [])[-20:] + [entry]
+        wanted = set(self.conf.get(CONF_CATEGORIES) or [])
+        texts = [txt for cat, txt in lines if cat in wanted]
+        if texts:
+            await self._notify(f, texts)
+
+    async def _notify(self, f: dict, lines: list[str]) -> None:
+        who = f"{f['vem']}: " if f.get("vem") else ""
+        key = "title_dep" if f["typ"] == "departures" else "title_arr"
+        place = f["till"] if f["typ"] == "departures" else f["fran"]
+        title = "✈️ " + self._t(key, who=who, num=f["nummer"], place=place)
+        for target in self.recipients(f):
+            dom, svc = target.split(".", 1)
+            try:
+                await self.hass.services.async_call(
+                    dom, svc,
+                    {"title": title, "message": "\n".join(lines),
+                     "data": {"group": f"flight-{f['nummer']}", "tag": f"flight-{f['nummer']}-{f['datum']}",
+                              # Time sensitive: gets through focus modes (e.g. Driving) and can be read out by Siri in CarPlay.
+                              "push": {"interruption-level": "time-sensitive"},
+                              "url": f"https://www.flightradar24.com/data/flights/{f['nummer'].lower()}"}},
+                    blocking=False,
+                )
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Notification to %s failed: %s", target, err)
+
+    def upcoming(self) -> list[dict]:
+        now = dt_util.now()
+        out = []
+        for key, f in self.flights.items():
+            sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+            if sched and sched > now - WATCH_AFTER:
+                out.append({**f, "key": key})
+        return sorted(out, key=lambda f: f["planerad_lokal"])
+
+
+async def lookup_airport(hass: HomeAssistant, iata: str, name: str) -> tuple[float, float] | None:
+    """Find the airport's position once via OpenStreetMap (can be set by hand in the options)."""
+    sess = async_get_clientsession(hass)
+    for q in dict.fromkeys([f"{name} airport", f"{iata} airport", name]):
+        try:
+            async with sess.get(NOMINATIM, params={"q": q, "format": "jsonv2", "limit": "1"},
+                                headers={"User-Agent": USER_AGENT}, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                js = await r.json(content_type=None) if r.status == 200 else []
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Nominatim %s: %s", q, err)
+            return None
+        if js:
+            return float(js[0]["lat"]), float(js[0]["lon"])
+    return None
+
+
+__all__ = ["FR24_EVENTS", "Watcher", "lookup_airport"]

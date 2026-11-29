@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Flughafen und Kalender",
+        "description": "Flüge ab oder zu deinem Heimatflughafen werden verfolgt. Sie werden in den gewählten Kalendern gefunden (eine Zeile wie „Flug: QR168 ARN→DOH 2026-11-12 14:55“); die Seite Flüge trägt sie für dich ein.",
+        "data": {
+          "airport": "Heimatflughafen (IATA-Code, z. B. ARN)",
+          "airport_name": "Name in den Texten (z. B. Frankfurt)",
+          "location": "Ort im Kalender (z. B. Flughafen Frankfurt)",
+          "calendars": "Zu verfolgende Kalender",
+          "save_calendar": "Kalender für neue Flüge (Seite Flüge)",
+          "hours_before": "Vor Abflug am Flughafen sein"
+        }
+      },
+      "notify": {
+        "title": "Telefone und Reisende",
+        "description": "Hier gewählte Telefone erhalten Benachrichtigungen zu allen Flügen. Füge Reisende hinzu, um im nächsten Schritt Telefone pro Person zu wählen – ein Flug wird über den Namen vor dem Doppelpunkt im Titel zugeordnet („Anna: …“, „Anna & Erik: …“).",
+        "data": {
+          "notify_all": "Telefone für alle Flüge",
+          "travelers": "Reisende (Namen, optional)"
+        }
+      },
+      "travelers": {
+        "title": "Telefone pro Reisendem",
+        "description": "Wähle, welche Telefone benachrichtigt werden, wenn die jeweilige Person reist ({names}). Leer lassen, wenn nur die Telefone für alle Flüge benachrichtigt werden sollen."
+      },
+      "extras": {
+        "title": "Fahrzeit und Extras",
+        "description": "„Zeit zu fahren“ nutzt die Integration Waze Travel Time (kein Schlüssel nötig) für die Fahrt von der Heimzone zum Flughafen: vor Abflügen (und beim Bringen) und, nach der voraussichtlichen Landung, beim Abholen. Flightradar24 (HACS) liefert Start, Landung und Gate live. Eine KI-Aufgabe liest Buchungen aus Bildern und PDFs auf der Seite Flüge.",
+        "data": {
+          "origin": "Abfahrt von (Zone)",
+          "airport_coords": "Lage des Flughafens (automatisch gefunden, bei Bedarf anpassen)",
+          "pickup_margin": "Abholen: so lange nach der Landung dort sein",
+          "leave_lead": "So lange vor der Abfahrtszeit benachrichtigen",
+          "ai_task": "KI-Aufgabe zum Lesen von Buchungen (optional)",
+          "categories": "Zu sendende Benachrichtigungen",
+          "flightradar24": "Flightradar24 (HACS-Integration) nutzen, wenn installiert",
+          "other_airports": "Gate und Gepäckband am anderen Flughafen (bei offener Anzeigetafel)",
+          "gate": "Gate von Swedavias Tafel",
+          "baggage": "Gepäckband und Koffer von Swedavias Tafel",
+          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Dreistelligen IATA-Code eingeben, z. B. ARN."
+    },
+    "abort": {
+      "already_configured": "Flight Watch ist bereits eingerichtet. Unter Konfigurieren ändern.",
+      "single_instance_allowed": "Flight Watch ist bereits eingerichtet. Unter Konfigurieren ändern."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Flughafen und Kalender",
+        "description": "Flüge ab oder zu deinem Heimatflughafen werden verfolgt. Sie werden in den gewählten Kalendern gefunden (eine Zeile wie „Flug: QR168 ARN→DOH 2026-11-12 14:55“); die Seite Flüge trägt sie für dich ein.",
+        "data": {
+          "airport": "Heimatflughafen (IATA-Code, z. B. ARN)",
+          "airport_name": "Name in den Texten (z. B. Frankfurt)",
+          "location": "Ort im Kalender (z. B. Flughafen Frankfurt)",
+          "calendars": "Zu verfolgende Kalender",
+          "save_calendar": "Kalender für neue Flüge (Seite Flüge)",
+          "hours_before": "Vor Abflug am Flughafen sein"
+        }
+      },
+      "notify": {
+        "title": "Telefone und Reisende",
+        "description": "Hier gewählte Telefone erhalten Benachrichtigungen zu allen Flügen. Füge Reisende hinzu, um im nächsten Schritt Telefone pro Person zu wählen – ein Flug wird über den Namen vor dem Doppelpunkt im Titel zugeordnet („Anna: …“, „Anna & Erik: …“).",
+        "data": {
+          "notify_all": "Telefone für alle Flüge",
+          "travelers": "Reisende (Namen, optional)"
+        }
+      },
+      "travelers": {
+        "title": "Telefone pro Reisendem",
+        "description": "Wähle, welche Telefone benachrichtigt werden, wenn die jeweilige Person reist ({names}). Leer lassen, wenn nur die Telefone für alle Flüge benachrichtigt werden sollen."
+      },
+      "extras": {
+        "title": "Fahrzeit und Extras",
+        "description": "„Zeit zu fahren“ nutzt die Integration Waze Travel Time (kein Schlüssel nötig) für die Fahrt von der Heimzone zum Flughafen: vor Abflügen (und beim Bringen) und, nach der voraussichtlichen Landung, beim Abholen. Flightradar24 (HACS) liefert Start, Landung und Gate live. Eine KI-Aufgabe liest Buchungen aus Bildern und PDFs auf der Seite Flüge.",
+        "data": {
+          "origin": "Abfahrt von (Zone)",
+          "airport_coords": "Lage des Flughafens (automatisch gefunden, bei Bedarf anpassen)",
+          "pickup_margin": "Abholen: so lange nach der Landung dort sein",
+          "leave_lead": "So lange vor der Abfahrtszeit benachrichtigen",
+          "ai_task": "KI-Aufgabe zum Lesen von Buchungen (optional)",
+          "categories": "Zu sendende Benachrichtigungen",
+          "flightradar24": "Flightradar24 (HACS-Integration) nutzen, wenn installiert",
+          "other_airports": "Gate und Gepäckband am anderen Flughafen (bei offener Anzeigetafel)",
+          "gate": "Gate von Swedavias Tafel",
+          "baggage": "Gepäckband und Koffer von Swedavias Tafel",
+          "swedavia": "Zeiten und Status von Swedavia statt Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Dreistelligen IATA-Code eingeben, z. B. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Verspätungen und neue Zeiten",
+        "progress": "Status, Start und Landung",
+        "gate": "Gate und Check-in",
+        "baggage": "Gepäckband und Koffer",
+        "reminder": "Verfolgung gestartet und eine Stunde vor der Landung",
+        "leave": "Zeit, zum Flughafen zu fahren (Abflug, Bringen, Abholen)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Nächster Flug"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Aktualisieren",
+      "description": "Kalender und Tafeln sofort lesen."
+    },
+    "details": {
+      "name": "Flightradar24-Details",
+      "description": "Gate, Gepäckband und Terminal, die Flightradar24 für einen verfolgten Flug hat.",
+      "fields": {
+        "flight": {
+          "name": "Flugnummer",
+          "description": "Flugnummer"
+        }
+      }
+    }
+  }
+}

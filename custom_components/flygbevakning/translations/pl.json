@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Lotnisko i kalendarze",
+        "description": "Śledzone są loty z i do Twojego lotniska. Są wyszukiwane w wybranych kalendarzach (wiersz jak „Lot: QR168 ARN→DOH 2026-11-12 14:55”); strona Loty dodaje je za Ciebie.",
+        "data": {
+          "airport": "Lotnisko (kod IATA, np. ARN)",
+          "airport_name": "Nazwa w tekstach (np. Okęcie)",
+          "location": "Miejsce w kalendarzu (np. Lotnisko Chopina)",
+          "calendars": "Śledzone kalendarze",
+          "save_calendar": "Kalendarz dla nowych lotów (strona Loty)",
+          "hours_before": "Być na lotnisku przed odlotem"
+        }
+      },
+      "notify": {
+        "title": "Telefony i podróżni",
+        "description": "Wybrane tu telefony dostają powiadomienia o wszystkich lotach. Dodaj podróżnych, aby w następnym kroku wybrać telefony dla każdej osoby – lot jest przypisany po imieniu przed dwukropkiem w tytule („Anna: …”, „Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefony otrzymujące wszystkie loty",
+          "travelers": "Podróżni (imiona, opcjonalnie)"
+        }
+      },
+      "travelers": {
+        "title": "Telefony dla podróżnych",
+        "description": "Wybierz, które telefony dostają powiadomienia, gdy leci dana osoba ({names}). Zostaw puste, jeśli powiadamiane mają być tylko telefony od wszystkich lotów."
+      },
+      "extras": {
+        "title": "Czas dojazdu i dodatki",
+        "description": "„Czas jechać” korzysta z integracji Waze Travel Time (bez klucza) do czasu dojazdu ze strefy domowej na lotnisko: przed odlotami (i odwożeniem) oraz, według przewidywanego lądowania, przy odbiorze. Flightradar24 (HACS) dodaje start, lądowanie i bramkę na żywo. Zadanie AI odczytuje rezerwacje z obrazów i PDF na stronie Loty.",
+        "data": {
+          "origin": "Wyjazd z (strefa)",
+          "airport_coords": "Położenie lotniska (wyszukiwane automatycznie, popraw w razie potrzeby)",
+          "pickup_margin": "Odbiór: być na miejscu tyle po lądowaniu",
+          "leave_lead": "Powiadom tyle przed czasem wyjazdu",
+          "ai_task": "Zadanie AI odczytujące rezerwacje (opcjonalnie)",
+          "categories": "Wysyłane powiadomienia",
+          "flightradar24": "Używaj Flightradar24 (integracja HACS), jeśli jest",
+          "other_airports": "Bramka i taśma na drugim lotnisku (jeśli ma otwartą tablicę)",
+          "gate": "Bramka z tablicy Swedavii",
+          "baggage": "Taśma i bagaż z tablicy Swedavii",
+          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Wpisz trzyliterowy kod IATA, np. ARN."
+    },
+    "abort": {
+      "already_configured": "Flight Watch jest już skonfigurowany. Zmień w Konfiguruj.",
+      "single_instance_allowed": "Flight Watch jest już skonfigurowany. Zmień w Konfiguruj."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Lotnisko i kalendarze",
+        "description": "Śledzone są loty z i do Twojego lotniska. Są wyszukiwane w wybranych kalendarzach (wiersz jak „Lot: QR168 ARN→DOH 2026-11-12 14:55”); strona Loty dodaje je za Ciebie.",
+        "data": {
+          "airport": "Lotnisko (kod IATA, np. ARN)",
+          "airport_name": "Nazwa w tekstach (np. Okęcie)",
+          "location": "Miejsce w kalendarzu (np. Lotnisko Chopina)",
+          "calendars": "Śledzone kalendarze",
+          "save_calendar": "Kalendarz dla nowych lotów (strona Loty)",
+          "hours_before": "Być na lotnisku przed odlotem"
+        }
+      },
+      "notify": {
+        "title": "Telefony i podróżni",
+        "description": "Wybrane tu telefony dostają powiadomienia o wszystkich lotach. Dodaj podróżnych, aby w następnym kroku wybrać telefony dla każdej osoby – lot jest przypisany po imieniu przed dwukropkiem w tytule („Anna: …”, „Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefony otrzymujące wszystkie loty",
+          "travelers": "Podróżni (imiona, opcjonalnie)"
+        }
+      },
+      "travelers": {
+        "title": "Telefony dla podróżnych",
+        "description": "Wybierz, które telefony dostają powiadomienia, gdy leci dana osoba ({names}). Zostaw puste, jeśli powiadamiane mają być tylko telefony od wszystkich lotów."
+      },
+      "extras": {
+        "title": "Czas dojazdu i dodatki",
+        "description": "„Czas jechać” korzysta z integracji Waze Travel Time (bez klucza) do czasu dojazdu ze strefy domowej na lotnisko: przed odlotami (i odwożeniem) oraz, według przewidywanego lądowania, przy odbiorze. Flightradar24 (HACS) dodaje start, lądowanie i bramkę na żywo. Zadanie AI odczytuje rezerwacje z obrazów i PDF na stronie Loty.",
+        "data": {
+          "origin": "Wyjazd z (strefa)",
+          "airport_coords": "Położenie lotniska (wyszukiwane automatycznie, popraw w razie potrzeby)",
+          "pickup_margin": "Odbiór: być na miejscu tyle po lądowaniu",
+          "leave_lead": "Powiadom tyle przed czasem wyjazdu",
+          "ai_task": "Zadanie AI odczytujące rezerwacje (opcjonalnie)",
+          "categories": "Wysyłane powiadomienia",
+          "flightradar24": "Używaj Flightradar24 (integracja HACS), jeśli jest",
+          "other_airports": "Bramka i taśma na drugim lotnisku (jeśli ma otwartą tablicę)",
+          "gate": "Bramka z tablicy Swedavii",
+          "baggage": "Taśma i bagaż z tablicy Swedavii",
+          "swedavia": "Czasy i status ze Swedavii zamiast Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Wpisz trzyliterowy kod IATA, np. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Opóźnienia i nowe godziny",
+        "progress": "Status, start i lądowanie",
+        "gate": "Bramka i odprawa",
+        "baggage": "Taśma i bagaż",
+        "reminder": "Start śledzenia i godzina przed lądowaniem",
+        "leave": "Czas jechać na lotnisko (wylot, odwiezienie, odbiór)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Następny lot"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Odśwież",
+      "description": "Odczytaj kalendarze i tablice od razu."
+    },
+    "details": {
+      "name": "Szczegóły Flightradar24",
+      "description": "Bramka, taśma i terminal, które Flightradar24 ma dla śledzonego lotu.",
+      "fields": {
+        "flight": {
+          "name": "Numer lotu",
+          "description": "Numer lotu"
+        }
+      }
+    }
+  }
+}

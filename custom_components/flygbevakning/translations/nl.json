@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Luchthaven en agenda's",
+        "description": "Vluchten die vertrekken van of landen op je thuisluchthaven worden gevolgd. Ze worden gevonden in de gekozen agenda's (een regel als “Vlucht: QR168 ARN→DOH 2026-11-12 14:55”); de pagina Vluchten zet ze er voor je in.",
+        "data": {
+          "airport": "Thuisluchthaven (IATA-code, bijv. ARN)",
+          "airport_name": "Naam in de teksten (bijv. Schiphol)",
+          "location": "Locatie in de agenda (bijv. Amsterdam Schiphol)",
+          "calendars": "Te volgen agenda's",
+          "save_calendar": "Agenda voor nieuwe vluchten (pagina Vluchten)",
+          "hours_before": "Op de luchthaven zijn voor vertrek"
+        }
+      },
+      "notify": {
+        "title": "Telefoons en reizigers",
+        "description": "Telefoons die je hier kiest krijgen meldingen over alle vluchten. Voeg reizigers toe om in de volgende stap telefoons per persoon te kiezen – een vlucht wordt gekoppeld via de naam voor de dubbele punt in de titel (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoons die alle vluchten krijgen",
+          "travelers": "Reizigers (namen, optioneel)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoons per reiziger",
+        "description": "Kies welke telefoons meldingen krijgen als iemand reist ({names}). Laat leeg als alleen de telefoons voor alle vluchten een melding moeten krijgen."
+      },
+      "extras": {
+        "title": "Reistijd en extra's",
+        "description": "“Tijd om te gaan” gebruikt de integratie Waze Travel Time (geen sleutel nodig) voor de rit van je thuiszone naar de luchthaven: voor vertrek (en wegbrengen) en, op basis van de verwachte landing, voor ophalen. Flightradar24 (HACS) geeft vertrek, landing en gate live. Een AI-taak leest boekingen uit afbeeldingen en pdf's op de pagina Vluchten.",
+        "data": {
+          "origin": "Vertrek vanaf (zone)",
+          "airport_coords": "Ligging van de luchthaven (automatisch gevonden, pas aan indien nodig)",
+          "pickup_margin": "Ophalen: zo lang na de landing daar zijn",
+          "leave_lead": "Zo lang voor vertrektijd een melding sturen",
+          "ai_task": "AI-taak die boekingen leest (optioneel)",
+          "categories": "Meldingen die worden verstuurd",
+          "flightradar24": "Flightradar24 (HACS-integratie) gebruiken als die er is",
+          "other_airports": "Gate en bagageband op de andere luchthaven (als die een open bord heeft)",
+          "gate": "Gate van het bord van Swedavia",
+          "baggage": "Bagageband en koffers van het bord van Swedavia",
+          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Vul een IATA-code van drie letters in, bijv. ARN."
+    },
+    "abort": {
+      "already_configured": "Flight Watch is al ingesteld. Wijzig het onder Configureren.",
+      "single_instance_allowed": "Flight Watch is al ingesteld. Wijzig het onder Configureren."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Luchthaven en agenda's",
+        "description": "Vluchten die vertrekken van of landen op je thuisluchthaven worden gevolgd. Ze worden gevonden in de gekozen agenda's (een regel als “Vlucht: QR168 ARN→DOH 2026-11-12 14:55”); de pagina Vluchten zet ze er voor je in.",
+        "data": {
+          "airport": "Thuisluchthaven (IATA-code, bijv. ARN)",
+          "airport_name": "Naam in de teksten (bijv. Schiphol)",
+          "location": "Locatie in de agenda (bijv. Amsterdam Schiphol)",
+          "calendars": "Te volgen agenda's",
+          "save_calendar": "Agenda voor nieuwe vluchten (pagina Vluchten)",
+          "hours_before": "Op de luchthaven zijn voor vertrek"
+        }
+      },
+      "notify": {
+        "title": "Telefoons en reizigers",
+        "description": "Telefoons die je hier kiest krijgen meldingen over alle vluchten. Voeg reizigers toe om in de volgende stap telefoons per persoon te kiezen – een vlucht wordt gekoppeld via de naam voor de dubbele punt in de titel (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoons die alle vluchten krijgen",
+          "travelers": "Reizigers (namen, optioneel)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoons per reiziger",
+        "description": "Kies welke telefoons meldingen krijgen als iemand reist ({names}). Laat leeg als alleen de telefoons voor alle vluchten een melding moeten krijgen."
+      },
+      "extras": {
+        "title": "Reistijd en extra's",
+        "description": "“Tijd om te gaan” gebruikt de integratie Waze Travel Time (geen sleutel nodig) voor de rit van je thuiszone naar de luchthaven: voor vertrek (en wegbrengen) en, op basis van de verwachte landing, voor ophalen. Flightradar24 (HACS) geeft vertrek, landing en gate live. Een AI-taak leest boekingen uit afbeeldingen en pdf's op de pagina Vluchten.",
+        "data": {
+          "origin": "Vertrek vanaf (zone)",
+          "airport_coords": "Ligging van de luchthaven (automatisch gevonden, pas aan indien nodig)",
+          "pickup_margin": "Ophalen: zo lang na de landing daar zijn",
+          "leave_lead": "Zo lang voor vertrektijd een melding sturen",
+          "ai_task": "AI-taak die boekingen leest (optioneel)",
+          "categories": "Meldingen die worden verstuurd",
+          "flightradar24": "Flightradar24 (HACS-integratie) gebruiken als die er is",
+          "other_airports": "Gate en bagageband op de andere luchthaven (als die een open bord heeft)",
+          "gate": "Gate van het bord van Swedavia",
+          "baggage": "Bagageband en koffers van het bord van Swedavia",
+          "swedavia": "Tijden en status van Swedavia volgen in plaats van Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Vul een IATA-code van drie letters in, bijv. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Vertragingen en nieuwe tijden",
+        "progress": "Status, vertrek en landing",
+        "gate": "Gate en inchecken",
+        "baggage": "Bagageband en koffers",
+        "reminder": "Volgen gestart en een uur voor de landing",
+        "leave": "Tijd om naar de luchthaven te gaan (vertrek, wegbrengen, ophalen)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Volgende vlucht"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Verversen",
+      "description": "Lees de agenda's en borden meteen."
+    },
+    "details": {
+      "name": "Flightradar24-details",
+      "description": "Gate, bagageband en terminal die Flightradar24 heeft voor een gevolgde vlucht.",
+      "fields": {
+        "flight": {
+          "name": "Vluchtnummer",
+          "description": "Vluchtnummer"
+        }
+      }
+    }
+  }
+}

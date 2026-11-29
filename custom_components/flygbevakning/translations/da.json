@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Lufthavn og kalendere",
+        "description": "Fly, der afgår fra eller lander i din hjemmelufthavn, følges. De findes i de kalendere, du vælger (en linje som “Fly: QR168 ARN→DOH 2026-11-12 14:55”); siden Fly lægger dem ind for dig.",
+        "data": {
+          "airport": "Hjemmelufthavn (IATA-kode, f.eks. ARN)",
+          "airport_name": "Navn i teksterne (f.eks. Kastrup)",
+          "location": "Sted i kalenderen (f.eks. Københavns Lufthavn)",
+          "calendars": "Kalendere, der skal følges",
+          "save_calendar": "Kalender til nye fly (siden Fly)",
+          "hours_before": "Være i lufthavnen før afgang"
+        }
+      },
+      "notify": {
+        "title": "Telefoner og rejsende",
+        "description": "Telefoner valgt her får notifikationer om alle fly. Tilføj rejsende for at vælge telefoner pr. person i næste trin – et fly kobles til en rejsende via navnet før kolon i titlen (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoner, der får alle fly",
+          "travelers": "Rejsende (navne, valgfrit)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoner pr. rejsende",
+        "description": "Vælg hvilke telefoner der får notifikationer, når hver person rejser ({names}). Lad stå tomt, hvis kun telefonerne til alle fly skal have besked."
+      },
+      "extras": {
+        "title": "Rejsetid og tilføjelser",
+        "description": "“Tid til at køre” bruger integrationen Waze Travel Time (ingen nøgle) til køreturen fra hjemmezonen til lufthavnen: før afgange (og aflevering) og, ud fra den forventede landing, ved afhentning. Flightradar24 (HACS) giver start, landing og gate live. En AI-opgave læser bookinger fra billeder og PDF'er på siden Fly.",
+        "data": {
+          "origin": "Kør fra (zone)",
+          "airport_coords": "Lufthavnens placering (findes automatisk, justér ved behov)",
+          "pickup_margin": "Afhentning: være der så længe efter landing",
+          "leave_lead": "Giv besked så længe før det er tid at køre",
+          "ai_task": "AI-opgave, der læser bookinger (valgfrit)",
+          "categories": "Notifikationer, der sendes",
+          "flightradar24": "Brug Flightradar24 (HACS-integration), når den findes",
+          "other_airports": "Gate og bagagebånd i den anden lufthavn (når den har åben tavle)",
+          "gate": "Gate fra Swedavias tavle",
+          "baggage": "Bagagebånd og kufferter fra Swedavias tavle",
+          "swedavia": "Følg tider og status fra Swedavia i stedet for Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Skriv en IATA-kode på tre bogstaver, f.eks. ARN."
+    },
+    "abort": {
+      "already_configured": "Flyovervågningen er allerede sat op. Ret under Konfigurer.",
+      "single_instance_allowed": "Flyovervågningen er allerede sat op. Ret under Konfigurer."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Lufthavn og kalendere",
+        "description": "Fly, der afgår fra eller lander i din hjemmelufthavn, følges. De findes i de kalendere, du vælger (en linje som “Fly: QR168 ARN→DOH 2026-11-12 14:55”); siden Fly lægger dem ind for dig.",
+        "data": {
+          "airport": "Hjemmelufthavn (IATA-kode, f.eks. ARN)",
+          "airport_name": "Navn i teksterne (f.eks. Kastrup)",
+          "location": "Sted i kalenderen (f.eks. Københavns Lufthavn)",
+          "calendars": "Kalendere, der skal følges",
+          "save_calendar": "Kalender til nye fly (siden Fly)",
+          "hours_before": "Være i lufthavnen før afgang"
+        }
+      },
+      "notify": {
+        "title": "Telefoner og rejsende",
+        "description": "Telefoner valgt her får notifikationer om alle fly. Tilføj rejsende for at vælge telefoner pr. person i næste trin – et fly kobles til en rejsende via navnet før kolon i titlen (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoner, der får alle fly",
+          "travelers": "Rejsende (navne, valgfrit)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoner pr. rejsende",
+        "description": "Vælg hvilke telefoner der får notifikationer, når hver person rejser ({names}). Lad stå tomt, hvis kun telefonerne til alle fly skal have besked."
+      },
+      "extras": {
+        "title": "Rejsetid og tilføjelser",
+        "description": "“Tid til at køre” bruger integrationen Waze Travel Time (ingen nøgle) til køreturen fra hjemmezonen til lufthavnen: før afgange (og aflevering) og, ud fra den forventede landing, ved afhentning. Flightradar24 (HACS) giver start, landing og gate live. En AI-opgave læser bookinger fra billeder og PDF'er på siden Fly.",
+        "data": {
+          "origin": "Kør fra (zone)",
+          "airport_coords": "Lufthavnens placering (findes automatisk, justér ved behov)",
+          "pickup_margin": "Afhentning: være der så længe efter landing",
+          "leave_lead": "Giv besked så længe før det er tid at køre",
+          "ai_task": "AI-opgave, der læser bookinger (valgfrit)",
+          "categories": "Notifikationer, der sendes",
+          "flightradar24": "Brug Flightradar24 (HACS-integration), når den findes",
+          "other_airports": "Gate og bagagebånd i den anden lufthavn (når den har åben tavle)",
+          "gate": "Gate fra Swedavias tavle",
+          "baggage": "Bagagebånd og kufferter fra Swedavias tavle",
+          "swedavia": "Følg tider og status fra Swedavia i stedet for Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Skriv en IATA-kode på tre bogstaver, f.eks. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Forsinkelser og nye tider",
+        "progress": "Status, start og landing",
+        "gate": "Gate og check-in",
+        "baggage": "Bagagebånd og kufferter",
+        "reminder": "Overvågning startet og en time før landing",
+        "leave": "Tid til at køre til lufthavnen (afrejse, aflevering, afhentning)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Næste fly"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Opdater",
+      "description": "Læs kalenderne og tavlerne med det samme."
+    },
+    "details": {
+      "name": "Flightradar24-detaljer",
+      "description": "Gate, bagagebånd og terminal, som Flightradar24 har for et sporet fly.",
+      "fields": {
+        "flight": {
+          "name": "Flynummer",
+          "description": "Flynummer"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every text has all languages and the same placeholders
+        run: |
+          python3 - <<'PY'
+          import re
+          src = open("custom_components/flygbevakning/i18n.py").read().replace(
+              "from homeassistant.core import HomeAssistant", "HomeAssistant = object")
+          ns = {}
+          exec(src, ns)
+          for table in (ns["T"], ns["P"]):
+              for k, v in table.items():
+                  assert len(v) == len(ns["LANGS"]), k
+                  ph = [set(re.findall(r"\{(\w+)\}", x)) for x in v]
+                  assert all(p == ph[0] for p in ph), k
+          print("ok")
+          PY

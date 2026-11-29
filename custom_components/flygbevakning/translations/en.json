@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Airport and calendars",
+        "description": "Flights that depart from or land at your home airport are watched. They are found in the calendars you choose (a line like “Flight: QR168 ARN→DOH 2026-11-12 14:55”); the Flights page adds them for you.",
+        "data": {
+          "airport": "Home airport (IATA code, e.g. ARN)",
+          "airport_name": "Name shown in texts (e.g. Arlanda)",
+          "location": "Calendar location (e.g. Stockholm Arlanda)",
+          "calendars": "Calendars to watch",
+          "save_calendar": "Calendar for new flights (Flights page)",
+          "hours_before": "Be at the airport before departure"
+        }
+      },
+      "notify": {
+        "title": "Phones and travelers",
+        "description": "Phones chosen here get notifications about every flight. Add travelers to choose phones per person on the next step – a flight is matched to a traveler by the name before the colon in the event title (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Phones that get every flight",
+          "travelers": "Travelers (names, optional)"
+        }
+      },
+      "travelers": {
+        "title": "Phones per traveler",
+        "description": "Choose which phones get notifications when each person travels ({names}). Leave empty if only the phones for every flight should be notified."
+      },
+      "extras": {
+        "title": "Travel time and extras",
+        "description": "“Time to leave” uses the Waze Travel Time integration (no key needed) for the drive from your home zone to the airport: before departures (and drop-offs) and, from the live landing estimate, for pick-ups. Flightradar24 (HACS) adds live take-off, landing and gate events. An AI task reads bookings from images and PDFs on the Flights page.",
+        "data": {
+          "origin": "Drive from (zone)",
+          "airport_coords": "Airport position (found automatically, adjust if needed)",
+          "pickup_margin": "Pick-up: be there this long after landing",
+          "leave_lead": "Notify this long before it's time to leave",
+          "ai_task": "AI task for reading bookings (optional)",
+          "categories": "Notifications to send",
+          "flightradar24": "Use Flightradar24 (HACS integration) when installed",
+          "other_airports": "Gate and baggage belt at the other airport (when it has an open board)",
+          "gate": "Gate from Swedavia's board",
+          "baggage": "Baggage belt and bags from Swedavia's board",
+          "swedavia": "Follow times and status from Swedavia instead of Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Enter a three-letter IATA code, e.g. ARN."
+    },
+    "abort": {
+      "already_configured": "Flight Watch is already set up. Change it under Configure.",
+      "single_instance_allowed": "Flight Watch is already set up. Change it under Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Airport and calendars",
+        "description": "Flights that depart from or land at your home airport are watched. They are found in the calendars you choose (a line like “Flight: QR168 ARN→DOH 2026-11-12 14:55”); the Flights page adds them for you.",
+        "data": {
+          "airport": "Home airport (IATA code, e.g. ARN)",
+          "airport_name": "Name shown in texts (e.g. Arlanda)",
+          "location": "Calendar location (e.g. Stockholm Arlanda)",
+          "calendars": "Calendars to watch",
+          "save_calendar": "Calendar for new flights (Flights page)",
+          "hours_before": "Be at the airport before departure"
+        }
+      },
+      "notify": {
+        "title": "Phones and travelers",
+        "description": "Phones chosen here get notifications about every flight. Add travelers to choose phones per person on the next step – a flight is matched to a traveler by the name before the colon in the event title (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Phones that get every flight",
+          "travelers": "Travelers (names, optional)"
+        }
+      },
+      "travelers": {
+        "title": "Phones per traveler",
+        "description": "Choose which phones get notifications when each person travels ({names}). Leave empty if only the phones for every flight should be notified."
+      },
+      "extras": {
+        "title": "Travel time and extras",
+        "description": "“Time to leave” uses the Waze Travel Time integration (no key needed) for the drive from your home zone to the airport: before departures (and drop-offs) and, from the live landing estimate, for pick-ups. Flightradar24 (HACS) adds live take-off, landing and gate events. An AI task reads bookings from images and PDFs on the Flights page.",
+        "data": {
+          "origin": "Drive from (zone)",
+          "airport_coords": "Airport position (found automatically, adjust if needed)",
+          "pickup_margin": "Pick-up: be there this long after landing",
+          "leave_lead": "Notify this long before it's time to leave",
+          "ai_task": "AI task for reading bookings (optional)",
+          "categories": "Notifications to send",
+          "flightradar24": "Use Flightradar24 (HACS integration) when installed",
+          "other_airports": "Gate and baggage belt at the other airport (when it has an open board)",
+          "gate": "Gate from Swedavia's board",
+          "baggage": "Baggage belt and bags from Swedavia's board",
+          "swedavia": "Follow times and status from Swedavia instead of Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Enter a three-letter IATA code, e.g. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Delays and new times",
+        "progress": "Status, take-off and landing",
+        "gate": "Gate and check-in",
+        "baggage": "Baggage belt and bags",
+        "reminder": "Watching started and one hour before landing",
+        "leave": "Time to leave for the airport (departure, drop-off, pick-up)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Next flight"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh",
+      "description": "Read the calendars and the boards right away."
+    },
+    "details": {
+      "name": "Flightradar24 details",
+      "description": "Gate, baggage belt and terminal that Flightradar24 has for a tracked flight.",
+      "fields": {
+        "flight": {
+          "name": "Flight number",
+          "description": "Flight number"
+        }
+      }
+    }
+  }
+}

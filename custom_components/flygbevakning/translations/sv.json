@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Flygplats och kalendrar",
+        "description": "Flyg som avgår från eller landar på din hemmaflygplats bevakas. De hittas i kalendrarna du väljer (en rad som “Flyg: QR168 ARN→DOH 2026-11-12 14:55”); sidan Flyg lägger in dem åt dig.",
+        "data": {
+          "airport": "Hemmaflygplats (IATA-kod, t.ex. ARN)",
+          "airport_name": "Namn i texterna (t.ex. Arlanda)",
+          "location": "Plats i kalendern (t.ex. Stockholm Arlanda)",
+          "calendars": "Kalendrar att bevaka",
+          "save_calendar": "Kalender för nya flyg (sidan Flyg)",
+          "hours_before": "Vara på flygplatsen före avgång"
+        }
+      },
+      "notify": {
+        "title": "Telefoner och resenärer",
+        "description": "Telefoner som väljs här får notiser om alla flyg. Lägg till resenärer för att välja telefoner per person i nästa steg – ett flyg kopplas till en resenär via namnet före kolon i titeln (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoner som får alla flyg",
+          "travelers": "Resenärer (namn, valfritt)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoner per resenär",
+        "description": "Välj vilka telefoner som får notiser när respektive person reser ({names}). Lämna tomt om bara telefonerna för alla flyg ska få notiser."
+      },
+      "extras": {
+        "title": "Restid och tillägg",
+        "description": "“Dags att åka” använder integrationen Waze Travel Time (ingen nyckel behövs) för bilresan från hemzonen till flygplatsen: före avgångar (och lämning) och, utifrån den beräknade landningen, vid hämtning. Flightradar24 (HACS) ger lyft, landning och gate live. En AI-uppgift läser bokningar från bilder och PDF:er på sidan Flyg.",
+        "data": {
+          "origin": "Åk från (zon)",
+          "airport_coords": "Flygplatsens läge (hittas automatiskt, justera vid behov)",
+          "pickup_margin": "Hämtning: vara där så här länge efter landning",
+          "leave_lead": "Påminn så här länge innan det är dags att åka",
+          "ai_task": "AI-uppgift som läser bokningar (valfritt)",
+          "categories": "Notiser som skickas",
+          "flightradar24": "Använd Flightradar24 (HACS-integration) när den finns",
+          "other_airports": "Gate och bagageband på andra flygplatsen (när den har öppen tavla)",
+          "gate": "Gate från Swedavias tavla",
+          "baggage": "Bagageband och väskor från Swedavias tavla",
+          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Skriv en IATA-kod med tre bokstäver, t.ex. ARN."
+    },
+    "abort": {
+      "already_configured": "Flygbevakningen är redan inställd. Ändra under Konfigurera.",
+      "single_instance_allowed": "Flygbevakningen är redan inställd. Ändra under Konfigurera."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Flygplats och kalendrar",
+        "description": "Flyg som avgår från eller landar på din hemmaflygplats bevakas. De hittas i kalendrarna du väljer (en rad som “Flyg: QR168 ARN→DOH 2026-11-12 14:55”); sidan Flyg lägger in dem åt dig.",
+        "data": {
+          "airport": "Hemmaflygplats (IATA-kod, t.ex. ARN)",
+          "airport_name": "Namn i texterna (t.ex. Arlanda)",
+          "location": "Plats i kalendern (t.ex. Stockholm Arlanda)",
+          "calendars": "Kalendrar att bevaka",
+          "save_calendar": "Kalender för nya flyg (sidan Flyg)",
+          "hours_before": "Vara på flygplatsen före avgång"
+        }
+      },
+      "notify": {
+        "title": "Telefoner och resenärer",
+        "description": "Telefoner som väljs här får notiser om alla flyg. Lägg till resenärer för att välja telefoner per person i nästa steg – ett flyg kopplas till en resenär via namnet före kolon i titeln (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Telefoner som får alla flyg",
+          "travelers": "Resenärer (namn, valfritt)"
+        }
+      },
+      "travelers": {
+        "title": "Telefoner per resenär",
+        "description": "Välj vilka telefoner som får notiser när respektive person reser ({names}). Lämna tomt om bara telefonerna för alla flyg ska få notiser."
+      },
+      "extras": {
+        "title": "Restid och tillägg",
+        "description": "“Dags att åka” använder integrationen Waze Travel Time (ingen nyckel behövs) för bilresan från hemzonen till flygplatsen: före avgångar (och lämning) och, utifrån den beräknade landningen, vid hämtning. Flightradar24 (HACS) ger lyft, landning och gate live. En AI-uppgift läser bokningar från bilder och PDF:er på sidan Flyg.",
+        "data": {
+          "origin": "Åk från (zon)",
+          "airport_coords": "Flygplatsens läge (hittas automatiskt, justera vid behov)",
+          "pickup_margin": "Hämtning: vara där så här länge efter landning",
+          "leave_lead": "Påminn så här länge innan det är dags att åka",
+          "ai_task": "AI-uppgift som läser bokningar (valfritt)",
+          "categories": "Notiser som skickas",
+          "flightradar24": "Använd Flightradar24 (HACS-integration) när den finns",
+          "other_airports": "Gate och bagageband på andra flygplatsen (när den har öppen tavla)",
+          "gate": "Gate från Swedavias tavla",
+          "baggage": "Bagageband och väskor från Swedavias tavla",
+          "swedavia": "Följ tider och status från Swedavia i stället för Flightradar24"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Skriv en IATA-kod med tre bokstäver, t.ex. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Förseningar och nya tider",
+        "progress": "Status, start och landning",
+        "gate": "Gate och incheckning",
+        "baggage": "Bagageband och väskor",
+        "reminder": "Bevakning startad och en timme före landning",
+        "leave": "Dags att åka till flygplatsen (avresa, lämning, hämtning)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Nästa flyg"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Uppdatera",
+      "description": "Läs kalendrarna och tavlorna direkt."
+    },
+    "details": {
+      "name": "Flightradar24-detaljer",
+      "description": "Gate, bagageband och terminal som Flightradar24 har för ett spårat flyg.",
+      "fields": {
+        "flight": {
+          "name": "Flygnummer",
+          "description": "Flygnummer"
+        }
+      }
+    }
+  }
+}

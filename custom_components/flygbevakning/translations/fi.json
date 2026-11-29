@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "airport": {
+        "title": "Lentoasema ja kalenterit",
+        "description": "Kotikentältäsi lähtevät ja sinne saapuvat lennot seurataan. Ne löytyvät valitsemistasi kalentereista (rivi kuten “Lento: QR168 ARN→DOH 2026-11-12 14:55”); Lennot-sivu lisää ne puolestasi.",
+        "data": {
+          "airport": "Kotikenttä (IATA-koodi, esim. ARN)",
+          "airport_name": "Nimi teksteissä (esim. Helsinki-Vantaa)",
+          "location": "Paikka kalenterissa (esim. Helsinki-Vantaan lentoasema)",
+          "calendars": "Seurattavat kalenterit",
+          "save_calendar": "Uusien lentojen kalenteri (Lennot-sivu)",
+          "hours_before": "Ole kentällä ennen lähtöä"
+        }
+      },
+      "notify": {
+        "title": "Puhelimet ja matkustajat",
+        "description": "Tässä valitut puhelimet saavat ilmoitukset kaikista lennoista. Lisää matkustajia valitaksesi puhelimet henkilöittäin seuraavassa vaiheessa – lento yhdistetään matkustajaan otsikon kaksoispistettä edeltävän nimen perusteella (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Puhelimet, jotka saavat kaikki lennot",
+          "travelers": "Matkustajat (nimet, valinnainen)"
+        }
+      },
+      "travelers": {
+        "title": "Puhelimet matkustajittain",
+        "description": "Valitse, mitkä puhelimet saavat ilmoitukset kunkin henkilön matkoista ({names}). Jätä tyhjäksi, jos vain kaikkien lentojen puhelimet saavat ilmoitukset."
+      },
+      "extras": {
+        "title": "Matka-aika ja lisät",
+        "description": "“Aika lähteä” käyttää Waze Travel Time -integraatiota (ei avainta) ajomatkaan kotivyöhykkeeltä kentälle: ennen lähtöjä (ja vientiä) sekä arvioidun laskeutumisen mukaan hakuun. Flightradar24 (HACS) tuo lähdön, laskeutumisen ja portin reaaliajassa. AI-tehtävä lukee varaukset kuvista ja PDF-tiedostoista Lennot-sivulla.",
+        "data": {
+          "origin": "Lähtöpaikka (vyöhyke)",
+          "airport_coords": "Lentoaseman sijainti (haetaan automaattisesti, säädä tarvittaessa)",
+          "pickup_margin": "Haku: ole paikalla näin kauan laskeutumisen jälkeen",
+          "leave_lead": "Ilmoita näin paljon ennen lähtöaikaa",
+          "ai_task": "Varauksia lukeva AI-tehtävä (valinnainen)",
+          "categories": "Lähetettävät ilmoitukset",
+          "flightradar24": "Käytä Flightradar24:ää (HACS-integraatio), jos se on asennettu",
+          "other_airports": "Portti ja hihna toisella kentällä (jos sillä on avoin taulu)",
+          "gate": "Portti Swedavian taululta",
+          "baggage": "Hihna ja laukut Swedavian taululta",
+          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Kirjoita kolmikirjaiminen IATA-koodi, esim. ARN."
+    },
+    "abort": {
+      "already_configured": "Lentoseuranta on jo määritetty. Muuta kohdassa Määritä.",
+      "single_instance_allowed": "Lentoseuranta on jo määritetty. Muuta kohdassa Määritä."
+    }
+  },
+  "options": {
+    "step": {
+      "airport": {
+        "title": "Lentoasema ja kalenterit",
+        "description": "Kotikentältäsi lähtevät ja sinne saapuvat lennot seurataan. Ne löytyvät valitsemistasi kalentereista (rivi kuten “Lento: QR168 ARN→DOH 2026-11-12 14:55”); Lennot-sivu lisää ne puolestasi.",
+        "data": {
+          "airport": "Kotikenttä (IATA-koodi, esim. ARN)",
+          "airport_name": "Nimi teksteissä (esim. Helsinki-Vantaa)",
+          "location": "Paikka kalenterissa (esim. Helsinki-Vantaan lentoasema)",
+          "calendars": "Seurattavat kalenterit",
+          "save_calendar": "Uusien lentojen kalenteri (Lennot-sivu)",
+          "hours_before": "Ole kentällä ennen lähtöä"
+        }
+      },
+      "notify": {
+        "title": "Puhelimet ja matkustajat",
+        "description": "Tässä valitut puhelimet saavat ilmoitukset kaikista lennoista. Lisää matkustajia valitaksesi puhelimet henkilöittäin seuraavassa vaiheessa – lento yhdistetään matkustajaan otsikon kaksoispistettä edeltävän nimen perusteella (“Anna: …”, “Anna & Erik: …”).",
+        "data": {
+          "notify_all": "Puhelimet, jotka saavat kaikki lennot",
+          "travelers": "Matkustajat (nimet, valinnainen)"
+        }
+      },
+      "travelers": {
+        "title": "Puhelimet matkustajittain",
+        "description": "Valitse, mitkä puhelimet saavat ilmoitukset kunkin henkilön matkoista ({names}). Jätä tyhjäksi, jos vain kaikkien lentojen puhelimet saavat ilmoitukset."
+      },
+      "extras": {
+        "title": "Matka-aika ja lisät",
+        "description": "“Aika lähteä” käyttää Waze Travel Time -integraatiota (ei avainta) ajomatkaan kotivyöhykkeeltä kentälle: ennen lähtöjä (ja vientiä) sekä arvioidun laskeutumisen mukaan hakuun. Flightradar24 (HACS) tuo lähdön, laskeutumisen ja portin reaaliajassa. AI-tehtävä lukee varaukset kuvista ja PDF-tiedostoista Lennot-sivulla.",
+        "data": {
+          "origin": "Lähtöpaikka (vyöhyke)",
+          "airport_coords": "Lentoaseman sijainti (haetaan automaattisesti, säädä tarvittaessa)",
+          "pickup_margin": "Haku: ole paikalla näin kauan laskeutumisen jälkeen",
+          "leave_lead": "Ilmoita näin paljon ennen lähtöaikaa",
+          "ai_task": "Varauksia lukeva AI-tehtävä (valinnainen)",
+          "categories": "Lähetettävät ilmoitukset",
+          "flightradar24": "Käytä Flightradar24:ää (HACS-integraatio), jos se on asennettu",
+          "other_airports": "Portti ja hihna toisella kentällä (jos sillä on avoin taulu)",
+          "gate": "Portti Swedavian taululta",
+          "baggage": "Hihna ja laukut Swedavian taululta",
+          "swedavia": "Seuraa aikoja ja tilaa Swedavialta Flightradar24:n sijaan"
+        }
+      }
+    },
+    "error": {
+      "invalid_airport": "Kirjoita kolmikirjaiminen IATA-koodi, esim. ARN."
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "delay": "Viivästykset ja uudet ajat",
+        "progress": "Tila, lähtö ja laskeutuminen",
+        "gate": "Portti ja lähtöselvitys",
+        "baggage": "Hihna ja laukut",
+        "reminder": "Seuranta alkoi ja tunti ennen laskeutumista",
+        "leave": "Aika lähteä kentälle (lähtö, vienti, haku)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_flight": {
+        "name": "Seuraava lento"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Päivitä",
+      "description": "Lue kalenterit ja taulut heti."
+    },
+    "details": {
+      "name": "Flightradar24-tiedot",
+      "description": "Portti, hihna ja terminaali, jotka Flightradar24:llä on seuratusta lennosta.",
+      "fields": {
+        "flight": {
+          "name": "Lennon numero",
+          "description": "Lennon numero"
+        }
+      }
+    }
+  }
+}
