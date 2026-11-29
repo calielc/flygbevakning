@@ -580,6 +580,8 @@ P: dict[str, tuple[str, ...]] = {
                      "La page se met à jour toutes les 30 secondes.", "La página se actualiza cada 30 segundos.",
                      "La pagina si aggiorna ogni 30 secondi.", "De pagina ververst elke 30 seconden.",
                      "Strona odświeża się co 30 sekund.", "A página atualiza a cada 30 segundos."),
+    "settings": ("Settings", "Inställningar", "Innstillinger", "Indstillinger", "Asetukset", "Einstellungen", "Paramètres",
+                 "Ajustes", "Impostazioni", "Instellingen", "Ustawienia", "Definições"),
     "refresh_now": ("Refresh now", "Uppdatera nu", "Oppdater nå", "Opdater nu", "Päivitä nyt", "Jetzt aktualisieren",
                     "Actualiser", "Actualizar ahora", "Aggiorna ora", "Nu verversen", "Odśwież teraz", "Atualizar agora"),
     "no_upcoming": ("No upcoming flights in the calendar.", "Inga kommande flyg i kalendern.",

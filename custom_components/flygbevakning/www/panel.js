@@ -338,6 +338,8 @@ class FlygbevakningPanel extends HTMLElement {
         :host { display:block; background: var(--primary-background-color); color: var(--primary-text-color); min-height:100vh; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
         header { display:flex; align-items:center; gap:8px; height:56px; padding:0 16px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); font-size:20px; }
         #menu { display:${this._narrow ? "inline-flex" : "none"}; background:none; border:0; color:inherit; font-size:22px; cursor:pointer; }
+        #installningar { margin-left:auto; background:none; border:0; color:inherit; cursor:pointer; padding:8px; border-radius:50%; display:inline-flex; }
+        #installningar:hover { background: rgba(255,255,255,.12); }
         main { max-width: 760px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
         .card { background: var(--card-background-color, #fff); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0,0,0,.15)); }
         h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; }
@@ -387,7 +389,7 @@ class FlygbevakningPanel extends HTMLElement {
         .bokning img { max-width:100%; border-radius:8px; cursor:zoom-in; }
         .bokning iframe { width:100%; height:70vh; border:0; border-radius:8px; }
       </style>
-      <header><button id="menu">☰</button>${esc(this.t("panel_title_ui"))}</header>
+      <header><button id="menu">☰</button>${esc(this.t("panel_title_ui"))}${this._hass?.user?.is_admin ? `<button id="installningar" title="${esc(this.t("settings"))}" aria-label="${esc(this.t("settings"))}"><ha-icon icon="mdi:cog"></ha-icon></button>` : ""}</header>
       <main>${this._vald ? this._detaljHtml() : `
         ${this._msg ? `<div class="msg ${this._msg.typ}">${esc(this._msg.text)}</div>` : ""}
         <div class="card">
@@ -412,6 +414,12 @@ class FlygbevakningPanel extends HTMLElement {
       </main>`;
 
     r.querySelector("#menu").onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
+    const inst = r.querySelector("#installningar");
+    if (inst) inst.onclick = () => {
+      // The integration's page in Settings; Configure (the cog) on the entry opens the options.
+      history.pushState(null, "", "/config/integrations/integration/flygbevakning");
+      window.dispatchEvent(new CustomEvent("location-changed"));
+    };
     if (this._vald) {
       this._visaBokning();
       const tb = r.querySelector("#tillbaka");
