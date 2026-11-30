@@ -17,6 +17,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ANDROID_DATA,
     AENA_URL, AVINOR_URL, BEFORE_LANDING, BOARD, CACHE, CONF_AIRPORT, CONF_AIRPORT_NAME, CONF_BAGGAGE,
     CONF_AIRPORT_COORDS, CONF_CALENDARS, CONF_CATEGORIES, CONF_FR24, CONF_LEAVE_LEAD, CONF_ORIGIN, CONF_PICKUP_MARGIN,
     CONF_LIVE_ACTIVITY, CONF_NAVIGATOR, LIVE_ACTION,
@@ -795,10 +796,10 @@ class Watcher:
         for target_svc in dict.fromkeys(p for p in phones if isinstance(p, str) and "." in p):
             dom, svc = target_svc.split(".", 1)
             data: dict[str, Any] = {"tag": f"leave-{f['nummer']}-{f['datum']}",
-                                    "push": {"interruption-level": "time-sensitive"}}
+                                    "push": {"interruption-level": "time-sensitive"}, **ANDROID_DATA}
             actions = []
             if maps:
-                # With CarPlay connected, the route opens in the car as well.
+                # With CarPlay or Android Auto connected, the route opens in the car as well.
                 data["url"] = data["clickAction"] = maps
                 actions.append({"action": "URI", "title": self._t("act_drive"), "uri": maps})
             if fkey and target_svc.startswith("notify.mobile_app_"):
@@ -910,6 +911,7 @@ class Watcher:
                 "push": {"interruption-level": "time-sensitive"},
                 # A tap opens the flight on the Flights page (it has a Flightradar24 button).
                 "url": page, "clickAction": page,
+                **ANDROID_DATA,
             }
             if fkey and self._live_offer(f, target):
                 data["actions"] = [self._live_button(fkey, target)]

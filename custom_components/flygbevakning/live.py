@@ -12,7 +12,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_LIVE_ACTIVITY, PANEL_PATH
+from .const import ANDROID_DATA, CONF_LIVE_ACTIVITY, PANEL_PATH
 from .i18n import t
 from .sources import _hm
 
@@ -172,6 +172,8 @@ async def update(w, key: str, f: dict, now: dt.datetime, force: bool = False) ->
     data: dict[str, Any] = {
         "tag": tag, "live_update": True, "critical_text": c["critical_text"],
         "notification_icon": c["icon"], "url": f"/{PANEL_PATH}?f={key}",
+        # Android: updates replace the notification without a new sound, and it shows in Android Auto.
+        "alert_once": True, **ANDROID_DATA,
     }
     if c["progress"] is not None:
         data.update(progress=int(c["progress"]), progress_max=100)

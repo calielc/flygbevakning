@@ -68,6 +68,8 @@ CONF_LEAVE_LEAD = "leave_lead"  # notify this many minutes before it's time to l
 CONF_NAVIGATOR = "navigator"  # app for the "Navigate there" button: apple, google or waze
 NAVIGATORS = ("apple", "google", "waze")
 LIVE_ACTION = "FLYGBEVAKNING_LIVE|"  # notification button that starts the Live Activity on that phone
+# Android: deliver at once, and show in Android Auto / Android Automotive. iPhone ignores these keys.
+ANDROID_DATA = {"priority": "high", "ttl": 0, "car_ui": True}
 
 DEFAULTS = {
     CONF_HOURS_BEFORE: 2.0,

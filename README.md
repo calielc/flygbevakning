@@ -33,7 +33,8 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
 - **Live Activity (optional, off by default).** One live notification per flight that updates in place:
   - It shows status, the time with any delay, gate, baggage belt, progress in the air and a countdown.
   - On iPhone it appears on the Lock Screen and in the Dynamic Island, and in CarPlay from iOS 26. On Android it is
-    an updating notification.
+    an updating notification with a progress bar (a Live Update with a status-bar chip on Android 16), and it
+    shows in Android Auto.
   - It starts 3 hours before a landing, or 2 hours before a departure. For departures it follows the flight until
     it lands at the other end.
   - It closes after the bags have arrived. The flight log also keeps up with smaller changes, which are logged
@@ -42,9 +43,11 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
     app on each phone (it is a Labs feature and needs Home Assistant 2026.7 or later).
 - **Buttons on the notifications.**
   - **✈️ Show in the car** starts the flight's Live Activity on that phone right away, even if the option above is
-    off. With CarPlay connected (iOS 26) it shows in the car.
+    off. With CarPlay (iOS 26) or Android Auto connected, it shows in the car.
   - **🚗 Navigate there** on the time-to-leave notification opens the route to the airport in Apple Maps, Google
     Maps or Waze (you choose under Configure). With CarPlay or Android Auto connected, the route shows in the car.
+  - All flight notifications are sent as time sensitive on iPhone and high priority on Android, and they show in
+    Android Auto, so they get through while driving.
 
 ## Who gets notified
 
