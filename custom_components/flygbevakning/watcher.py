@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import logging
 import re
+from types import SimpleNamespace
 from typing import Any
 
 import aiohttp
@@ -91,19 +92,23 @@ class Watcher:
 
     # ---- calendars
     async def scan_calendars(self) -> None:
-        comp = self.hass.data.get("calendar")
         now = dt_util.now()
         start, end = now - dt.timedelta(days=1), now + dt.timedelta(days=60)
         seen = set()
         for eid in self.conf.get(CONF_CALENDARS) or []:
-            ent = comp.get_entity(eid) if comp else None
-            if ent is None:
+            if self.hass.states.get(eid) is None:
                 continue
             try:
-                evs = await ent.async_get_events(self.hass, start, end)
+                res = await self.hass.services.async_call(
+                    "calendar", "get_events",
+                    {"entity_id": eid, "start_date_time": start.isoformat(), "end_date_time": end.isoformat()},
+                    blocking=True, return_response=True,
+                )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Could not read %s: %s", eid, err)
                 continue
+            evs = [SimpleNamespace(summary=e.get("summary"), description=e.get("description"))
+                   for e in ((res or {}).get(eid) or {}).get("events") or []]
             for ev in evs:
                 m = MARKER.search(ev.description or "")
                 if not m:
