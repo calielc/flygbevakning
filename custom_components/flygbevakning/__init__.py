@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -57,16 +56,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await _scan()
         return {"flights": watcher.upcoming()}
 
-    async def _svc_details(call: ServiceCall) -> dict:
-        """What Flightradar24 knows about gate/baggage/terminal for a tracked flight."""
-        info = await watcher.fr24_details(str(call.data.get("flight", "")).upper())
-        return info or {"error": "the flight is not tracked in Flightradar24 right now"}
-
     hass.services.async_register(DOMAIN, "refresh", _svc_refresh, supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(
-        DOMAIN, "details", _svc_details, schema=vol.Schema({vol.Required("flight"): cv.string}),
-        supports_response=SupportsResponse.ONLY,
-    )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -92,7 +82,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .panel import async_remove_panel  # noqa: PLC0415
 
         async_remove_panel(hass)
-        for svc in ("refresh", "details"):
-            hass.services.async_remove(DOMAIN, svc)
+        hass.services.async_remove(DOMAIN, "refresh")
         hass.data.get(DOMAIN, {}).pop("watcher", None)
     return ok

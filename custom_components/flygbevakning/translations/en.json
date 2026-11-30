@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Refresh",
       "description": "Read the calendars and the boards right away."
-    },
-    "details": {
-      "name": "Flightradar24 details",
-      "description": "Gate, baggage belt and terminal that Flightradar24 has for a tracked flight.",
-      "fields": {
-        "flight": {
-          "name": "Flight number",
-          "description": "Flight number"
-        }
-      }
     }
   }
 }

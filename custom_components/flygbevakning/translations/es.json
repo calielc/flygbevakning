@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Actualizar",
       "description": "Leer ahora los calendarios y los paneles."
-    },
-    "details": {
-      "name": "Detalles de Flightradar24",
-      "description": "Puerta, cinta y terminal que tiene Flightradar24 de un vuelo seguido.",
-      "fields": {
-        "flight": {
-          "name": "Número de vuelo",
-          "description": "Número de vuelo"
-        }
-      }
     }
   }
 }

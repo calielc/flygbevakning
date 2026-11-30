@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Actualiser",
       "description": "Lire tout de suite les calendriers et les tableaux."
-    },
-    "details": {
-      "name": "Détails Flightradar24",
-      "description": "Porte, tapis et terminal que Flightradar24 a pour un vol suivi.",
-      "fields": {
-        "flight": {
-          "name": "Numéro de vol",
-          "description": "Numéro de vol"
-        }
-      }
     }
   }
 }

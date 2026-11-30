@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Verversen",
       "description": "Lees de agenda's en borden meteen."
-    },
-    "details": {
-      "name": "Flightradar24-details",
-      "description": "Gate, bagageband en terminal die Flightradar24 heeft voor een gevolgde vlucht.",
-      "fields": {
-        "flight": {
-          "name": "Vluchtnummer",
-          "description": "Vluchtnummer"
-        }
-      }
     }
   }
 }

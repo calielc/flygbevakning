@@ -68,7 +68,7 @@ You choose this in the settings, and both options can be combined:
 
 | Source | Gives | Needs |
 |---|---|---|
-| [Flightradar24 integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) (HACS) | Live times, take-off, landing, gate events, the other airport's gate and belt | Optional, but recommended |
+| [Flightradar24 integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) (HACS) | Live times, take-off, landing, gate events | Optional, but recommended |
 | Swedavia's open board | Gate, gate status, baggage belt and bags at Swedish airports (ARN, GOT, BMA, MMX, LLA, UME, OSD, VBY, KRN, RNB) | Nothing |
 | The other airport's open board | Check-in desk, gate, belt and status for Doha, Dubai, Keflavík, Gatwick, Luton, Frankfurt, Sabiha Gökçen, Avinor (Norway) and Aena (Spain) | Nothing |
 | [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | Driving time to the airport | Add the integration once, with any route |
@@ -102,8 +102,6 @@ destination will do. Flight Watch only uses its service. You can turn off pollin
 ## Services
 
 - `flygbevakning.refresh`: reads the calendars and the boards right away, and returns the upcoming flights.
-- `flygbevakning.details` (`flight: QR167`): returns the gate, baggage belt and terminal that Flightradar24 has for a
-  tracked flight.
 
 ## Privacy
 

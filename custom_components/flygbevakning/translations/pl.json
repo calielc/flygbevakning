@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Odśwież",
       "description": "Odczytaj kalendarze i tablice od razu."
-    },
-    "details": {
-      "name": "Szczegóły Flightradar24",
-      "description": "Bramka, taśma i terminal, które Flightradar24 ma dla śledzonego lotu.",
-      "fields": {
-        "flight": {
-          "name": "Numer lotu",
-          "description": "Numer lotu"
-        }
-      }
     }
   }
 }

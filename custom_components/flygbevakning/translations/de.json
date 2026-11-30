@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Aktualisieren",
       "description": "Kalender und Tafeln sofort lesen."
-    },
-    "details": {
-      "name": "Flightradar24-Details",
-      "description": "Gate, Gepäckband und Terminal, die Flightradar24 für einen verfolgten Flug hat.",
-      "fields": {
-        "flight": {
-          "name": "Flugnummer",
-          "description": "Flugnummer"
-        }
-      }
     }
   }
 }

@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Uppdatera",
       "description": "Läs kalendrarna och tavlorna direkt."
-    },
-    "details": {
-      "name": "Flightradar24-detaljer",
-      "description": "Gate, bagageband och terminal som Flightradar24 har för ett spårat flyg.",
-      "fields": {
-        "flight": {
-          "name": "Flygnummer",
-          "description": "Flygnummer"
-        }
-      }
     }
   }
 }

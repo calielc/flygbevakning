@@ -29,7 +29,7 @@ from .const import (
 from .i18n import lang_of, panel_texts, status, t
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.3.1"
+VERSION = "2.3.2"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 

@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Aggiorna",
       "description": "Leggi subito calendari e tabelloni."
-    },
-    "details": {
-      "name": "Dettagli Flightradar24",
-      "description": "Gate, nastro e terminal che Flightradar24 ha per un volo seguito.",
-      "fields": {
-        "flight": {
-          "name": "Numero del volo",
-          "description": "Numero del volo"
-        }
-      }
     }
   }
 }

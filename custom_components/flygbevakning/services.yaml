@@ -1,8 +1,1 @@
 refresh: {}
-details:
-  fields:
-    flight:
-      required: true
-      example: QR167
-      selector:
-        text:

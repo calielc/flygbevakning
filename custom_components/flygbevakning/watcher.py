@@ -357,25 +357,6 @@ class Watcher:
             lines.append(("baggage", self._t("all_bags", time=_hm(_utc(bag["lastBagUtc"])))))
         return lines
 
-    def _fr24_details_sync(self, flight_id: str) -> dict | None:
-        from FlightRadarAPI import Flight  # comes with the Flightradar24 integration
-
-        coords = list((self.hass.data.get("flightradar24") or {}).values())
-        if not coords:
-            return None
-        client = coords[0].flight._client  # same client (and rate limits) as the integration
-        data = [None] * 20
-        data[13] = []
-        return client.get_flight_details(Flight(flight_id, data))
-
-    async def fr24_details(self, number: str) -> dict:
-        fl = self.fr24_flight(number)
-        if not fl or not fl.get("id"):
-            return {}
-        det = await self.hass.async_add_executor_job(self._fr24_details_sync, fl["id"])
-        ap = (det or {}).get("airport") or {}
-        return {side: (ap.get(side) or {}).get("info") for side in ("origin", "destination")}
-
     async def _fetch(self, key: str, url: str, kind: str = "json", method: str = "GET") -> Any:
         """Fetch a board with a cache (the same board is shared by several flights)."""
         hit = self._remote_cache.get(key)
@@ -558,30 +539,6 @@ class Watcher:
             old["klar"] = True
         return lines
 
-    async def dest_info(self, f: dict) -> list[Line]:
-        """Gate and baggage belt at the destination (departures from home), from Flightradar24."""
-        if f["typ"] != "departures" or not self.conf.get(CONF_OTHER_AIRPORTS) or f.get("fr24_klar") or f["till"] in REMOTE:
-            return []  # airports with their own board are handled by remote_info
-        fl = self.fr24_flight(f["nummer"])
-        if not fl or fl.get("tracked_type") != "live" or not fl.get("id") or not fl.get("time_real_departure"):
-            return []
-        try:
-            det = await self.hass.async_add_executor_job(self._fr24_details_sync, fl["id"])
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Flightradar24 details failed for %s: %s", f["nummer"], err)
-            return []
-        info = (((det or {}).get("airport") or {}).get("destination") or {}).get("info") or {}
-        city = fl.get("airport_destination_city") or f["till"]
-        old = f.setdefault("destination", {})
-        lines: list[Line] = []
-        if info.get("gate") and info["gate"] != old.get("gate"):
-            lines.append(("gate", f"{city}: " + self._t("plane_gate", gate=info["gate"]) + self._prev(old.get("gate"))))
-            old["gate"] = info["gate"]
-        if info.get("baggage") and info["baggage"] != old.get("bagage"):
-            lines.append(("baggage", f"{city}: " + self._t("belt", belt=info["baggage"]) + self._prev(old.get("bagage"))))
-            old["bagage"] = info["baggage"]
-        return lines
-
     # ---- the 5-minute loop
     async def poll(self, *_: Any) -> None:
         now = dt_util.now()
@@ -611,7 +568,7 @@ class Watcher:
         sched = dt_util.parse_datetime(f["planerad_lokal"])
         if abs(sched - now) > dt.timedelta(hours=6) and now.minute % 30 >= 5:
             return
-        bag_lines = await self.baggage(f, now) + await self.dest_info(f)
+        bag_lines = await self.baggage(f, now)
         if bag_lines:
             await self._log_and_notify(f, bag_lines, now, "swedavia")
         if f.get("fr24_klar"):

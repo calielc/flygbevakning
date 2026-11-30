@@ -230,15 +230,6 @@ S = {
                       "Læs kalenderne og tavlerne med det samme.", "Lue kalenterit ja taulut heti.", "Kalender und Tafeln sofort lesen.",
                       "Lire tout de suite les calendriers et les tableaux.", "Leer ahora los calendarios y los paneles.", "Leggi subito calendari e tabelloni.",
                       "Lees de agenda's en borden meteen.", "Odczytaj kalendarze i tablice od razu.", "Ler já os calendários e os painéis."),
-    "svc_details": ("Flightradar24 details", "Flightradar24-detaljer", "Flightradar24-detaljer", "Flightradar24-detaljer", "Flightradar24-tiedot",
-                    "Flightradar24-Details", "Détails Flightradar24", "Detalles de Flightradar24", "Dettagli Flightradar24", "Flightradar24-details",
-                    "Szczegóły Flightradar24", "Detalhes do Flightradar24"),
-    "svc_details_d": ("Gate, baggage belt and terminal that Flightradar24 has for a tracked flight.", "Gate, bagageband och terminal som Flightradar24 har för ett spårat flyg.",
-                      "Gate, bagasjebånd og terminal som Flightradar24 har for et sporet fly.", "Gate, bagagebånd og terminal, som Flightradar24 har for et sporet fly.",
-                      "Portti, hihna ja terminaali, jotka Flightradar24:llä on seuratusta lennosta.", "Gate, Gepäckband und Terminal, die Flightradar24 für einen verfolgten Flug hat.",
-                      "Porte, tapis et terminal que Flightradar24 a pour un vol suivi.", "Puerta, cinta y terminal que tiene Flightradar24 de un vuelo seguido.",
-                      "Gate, nastro e terminal che Flightradar24 ha per un volo seguito.", "Gate, bagageband en terminal die Flightradar24 heeft voor een gevolgde vlucht.",
-                      "Bramka, taśma i terminal, które Flightradar24 ma dla śledzonego lotu.", "Porta, tapete e terminal que o Flightradar24 tem para um voo seguido."),
     "flight": ("Flight number", "Flygnummer", "Flynummer", "Flynummer", "Lennon numero", "Flugnummer", "Numéro de vol", "Número de vuelo",
                "Numero del volo", "Vluchtnummer", "Numer lotu", "Número do voo"),
 }
@@ -270,8 +261,6 @@ for i, lang in enumerate(LANGS):
         "entity": {"sensor": {"next_flight": {"name": g["next_flight"]}}},
         "services": {
             "refresh": {"name": g["svc_refresh"], "description": g["svc_refresh_d"]},
-            "details": {"name": g["svc_details"], "description": g["svc_details_d"],
-                        "fields": {"flight": {"name": g["flight"], "description": g["flight"]}}},
         },
     }
     if lang == "nb":

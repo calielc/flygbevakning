@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Päivitä",
       "description": "Lue kalenterit ja taulut heti."
-    },
-    "details": {
-      "name": "Flightradar24-tiedot",
-      "description": "Portti, hihna ja terminaali, jotka Flightradar24:llä on seuratusta lennosta.",
-      "fields": {
-        "flight": {
-          "name": "Lennon numero",
-          "description": "Lennon numero"
-        }
-      }
     }
   }
 }

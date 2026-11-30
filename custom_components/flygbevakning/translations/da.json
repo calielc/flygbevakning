@@ -149,16 +149,6 @@
     "refresh": {
       "name": "Opdater",
       "description": "Læs kalenderne og tavlerne med det samme."
-    },
-    "details": {
-      "name": "Flightradar24-detaljer",
-      "description": "Gate, bagagebånd og terminal, som Flightradar24 har for et sporet fly.",
-      "fields": {
-        "flight": {
-          "name": "Flynummer",
-          "description": "Flynummer"
-        }
-      }
     }
   }
 }
