@@ -35,8 +35,11 @@ class FlygbevakningPanel extends HTMLElement {
       this._render();
       this._ladda().then(() => {
         const key = new URLSearchParams(location.search).get("f");
-        if (key) this._oppna(key);
+        if (key) this._oppna(key, true);
       });
+      // The phone's back gesture / the browser's back button closes an open flight.
+      this._pop = () => { if (this._vald && !new URLSearchParams(location.search).get("f")) this._stangNu(); };
+      window.addEventListener("popstate", this._pop);
       this._timer = setInterval(() => this._ladda(), 60000);
     }
   }
@@ -50,6 +53,7 @@ class FlygbevakningPanel extends HTMLElement {
   disconnectedCallback() {
     clearInterval(this._timer);
     clearInterval(this._dtimer);
+    if (this._pop) window.removeEventListener("popstate", this._pop);
     this._startad = false;
   }
 
@@ -176,7 +180,11 @@ class FlygbevakningPanel extends HTMLElement {
     </div>`;
   }
 
-  async _oppna(key) {
+  async _oppna(key, fromUrl = false) {
+    if (!fromUrl) {
+      history.pushState(history.state, "", location.pathname + "?f=" + encodeURIComponent(key));
+      this._pushed = true;
+    }
     this._vald = key;
     this._detalj = null;
     this._render();
@@ -187,6 +195,17 @@ class FlygbevakningPanel extends HTMLElement {
   }
 
   _stang() {
+    if (this._pushed) {
+      this._pushed = false;
+      history.back(); // popstate → _stangNu
+      return;
+    }
+    history.replaceState(history.state, "", location.pathname);
+    this._stangNu();
+  }
+
+  _stangNu() {
+    this._pushed = false;
     this._vald = null;
     this._detalj = null;
     clearInterval(this._dtimer);
@@ -264,8 +283,9 @@ class FlygbevakningPanel extends HTMLElement {
 
   _detaljHtml() {
     const d = this._detalj;
-    if (!d) return `<div class="card"><p class="dim">${esc(this.t("loading"))}</p></div>`;
-    if (d.fel) return `<div class="card"><p>${esc(d.fel)}</p></div>`;
+    const tb = `<button class="tillbaka" id="tillbaka">${esc(this.t("back"))}</button>`;
+    if (!d) return `<div class="card">${tb}<p class="dim">${esc(this.t("loading"))}</p></div>`;
+    if (d.fel) return `<div class="card">${tb}<p>${esc(d.fel)}</p></div>`;
     const ank = d.typ === "arrivals";
     const hem = d.flygplats_namn;
     const t = d.tider || {};
@@ -487,6 +507,7 @@ class FlygbevakningPanel extends HTMLElement {
       <style>
         :host { display:block; background: var(--primary-background-color); color: var(--primary-text-color); min-height:100vh; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
         header { display:flex; align-items:center; gap:8px; height:56px; padding:0 16px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); font-size:20px; }
+        #hback { background:none; border:0; color:inherit; font-size:30px; line-height:1; padding:0 12px 4px 0; cursor:pointer; }
         #menu { display:${this._narrow ? "inline-flex" : "none"}; background:none; border:0; color:inherit; font-size:22px; cursor:pointer; }
         #installningar { margin-left:auto; background:none; border:0; color:inherit; cursor:pointer; padding:8px; border-radius:50%; display:inline-flex; }
         #installningar:hover { background: rgba(255,255,255,.12); }
@@ -542,7 +563,7 @@ class FlygbevakningPanel extends HTMLElement {
         .bokning img { max-width:100%; border-radius:8px; cursor:zoom-in; }
         .bokning iframe { width:100%; height:70vh; border:0; border-radius:8px; }
       </style>
-      <header><button id="menu">☰</button>${esc(this.t("panel_title_ui"))}${this._hass?.user?.is_admin ? `<button id="installningar" title="${esc(this.t("settings"))}" aria-label="${esc(this.t("settings"))}"><ha-icon icon="mdi:cog"></ha-icon></button>` : ""}</header>
+      <header>${this._vald ? `<button id="hback" aria-label="${esc(this.t("back"))}">‹</button>` : '<button id="menu">☰</button>'}${esc(this._vald ? this.t("back").replace(/^‹\s*/, "") : this.t("panel_title_ui"))}${this._hass?.user?.is_admin ? `<button id="installningar" title="${esc(this.t("settings"))}" aria-label="${esc(this.t("settings"))}"><ha-icon icon="mdi:cog"></ha-icon></button>` : ""}</header>
       <main>${this._inst ? this._instHtml() : this._vald ? this._detaljHtml() : `
         ${this._msg ? `<div class="msg ${this._msg.typ}">${esc(this._msg.text)}</div>` : ""}
         <div class="card">
@@ -566,7 +587,8 @@ class FlygbevakningPanel extends HTMLElement {
           <p class="dim">${esc(this.t("footer"))}</p></div>`}
       </main>`;
 
-    r.querySelector("#menu").onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
+    const menu = r.querySelector("#menu");
+    if (menu) menu.onclick = () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     const inst = r.querySelector("#installningar");
     if (inst) inst.onclick = () => (this._inst ? this._stangInst() : this._oppnaInst());
     if (this._inst) this._monteraInst();
@@ -574,6 +596,8 @@ class FlygbevakningPanel extends HTMLElement {
       this._visaBokning();
       const tb = r.querySelector("#tillbaka");
       if (tb) tb.onclick = () => this._stang();
+      const hb = r.querySelector("#hback");
+      if (hb) hb.onclick = () => this._stang();
       const nu = r.querySelector("#nu");
       if (nu) nu.onclick = () => this._uppdateraNu();
       r.querySelectorAll("[data-kor]").forEach((b) => (b.onclick = () => this._bytForare(b.dataset.kor)));
