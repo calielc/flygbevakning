@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Aggiorna",
       "description": "Leggi subito calendari e tabelloni."
+    },
+    "parking": {
+      "name": "Guida e parcheggia",
+      "description": "Un viaggiatore guida fino a un parcheggio: collegato ad andata e ritorno. Luogo vuoto lo disattiva.",
+      "fields": {
+        "traveler": {
+          "name": "Viaggiatore",
+          "description": "Viaggiatore"
+        },
+        "place": {
+          "name": "Parcheggio",
+          "description": "Parcheggio"
+        },
+        "address": {
+          "name": "Indirizzo",
+          "description": "Indirizzo"
+        },
+        "from_date": {
+          "name": "Data di partenza",
+          "description": "Data di partenza"
+        },
+        "to_date": {
+          "name": "Data di ritorno",
+          "description": "Data di ritorno"
+        },
+        "shuttle_minutes": {
+          "name": "Navetta (minuti)",
+          "description": "Navetta (minuti)"
+        }
+      }
     }
   }
 }

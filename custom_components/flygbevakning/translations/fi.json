@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Päivitä",
       "description": "Lue kalenterit ja taulut heti."
+    },
+    "parking": {
+      "name": "Ajaa itse ja pysäköi",
+      "description": "Matkustaja ajaa itse pysäköintiin: liitetään lähtöön ja paluuseen. Tyhjä paikka poistaa.",
+      "fields": {
+        "traveler": {
+          "name": "Matkustaja",
+          "description": "Matkustaja"
+        },
+        "place": {
+          "name": "Pysäköinti",
+          "description": "Pysäköinti"
+        },
+        "address": {
+          "name": "Osoite",
+          "description": "Osoite"
+        },
+        "from_date": {
+          "name": "Lähtöpäivä",
+          "description": "Lähtöpäivä"
+        },
+        "to_date": {
+          "name": "Paluupäivä",
+          "description": "Paluupäivä"
+        },
+        "shuttle_minutes": {
+          "name": "Bussi (min)",
+          "description": "Bussi (min)"
+        }
+      }
     }
   }
 }

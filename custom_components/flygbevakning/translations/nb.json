@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Oppdater",
       "description": "Les kalenderne og tavlene med en gang."
+    },
+    "parking": {
+      "name": "Kjører selv og parkerer",
+      "description": "En reisende kjører selv til en parkering: kobles til avreise og hjemreise. Tomt sted slår av.",
+      "fields": {
+        "traveler": {
+          "name": "Reisende",
+          "description": "Reisende"
+        },
+        "place": {
+          "name": "Parkering",
+          "description": "Parkering"
+        },
+        "address": {
+          "name": "Adresse",
+          "description": "Adresse"
+        },
+        "from_date": {
+          "name": "Avreisedato",
+          "description": "Avreisedato"
+        },
+        "to_date": {
+          "name": "Hjemreisedato",
+          "description": "Hjemreisedato"
+        },
+        "shuttle_minutes": {
+          "name": "Buss (minutter)",
+          "description": "Buss (minutter)"
+        }
+      }
     }
   }
 }

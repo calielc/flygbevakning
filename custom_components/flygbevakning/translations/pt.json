@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Atualizar",
       "description": "Ler já os calendários e os painéis."
+    },
+    "parking": {
+      "name": "Conduz e estaciona",
+      "description": "Um viajante conduz até um estacionamento: ligado à ida e ao regresso. Local vazio desativa.",
+      "fields": {
+        "traveler": {
+          "name": "Viajante",
+          "description": "Viajante"
+        },
+        "place": {
+          "name": "Estacionamento",
+          "description": "Estacionamento"
+        },
+        "address": {
+          "name": "Morada",
+          "description": "Morada"
+        },
+        "from_date": {
+          "name": "Data de partida",
+          "description": "Data de partida"
+        },
+        "to_date": {
+          "name": "Data de regresso",
+          "description": "Data de regresso"
+        },
+        "shuttle_minutes": {
+          "name": "Shuttle (minutos)",
+          "description": "Shuttle (minutos)"
+        }
+      }
     }
   }
 }

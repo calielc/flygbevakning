@@ -13,6 +13,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
@@ -57,6 +58,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return {"flights": watcher.upcoming()}
 
     hass.services.async_register(DOMAIN, "refresh", _svc_refresh, supports_response=SupportsResponse.OPTIONAL)
+
+    async def _svc_parking(call: ServiceCall) -> dict:
+        who = [str(call.data["traveler"]).strip()]
+        place = str(call.data.get("place") or "").strip()
+        if not place:  # off: every upcoming flight of the traveler
+            for key, f in list(watcher.flights.items()):
+                if f.get("parkering") and set(watcher.travelers_of(f)) & set(who):
+                    await watcher.set_parking(key, "")
+            return {"flights": []}
+        d = call.data
+        res = await watcher.attach_parking(
+            who, place, str(d.get("address") or ""), str(d["from_date"]) if d.get("from_date") else None,
+            str(d["to_date"]) if d.get("to_date") else None, int(d["shuttle_minutes"]) if d.get("shuttle_minutes") else None)
+        if isinstance(res, str):
+            raise HomeAssistantError(res)
+        return {"flights": res}
+
+    hass.services.async_register(DOMAIN, "parking", _svc_parking, supports_response=SupportsResponse.OPTIONAL)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

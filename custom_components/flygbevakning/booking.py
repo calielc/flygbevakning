@@ -58,6 +58,10 @@ def prompt(lang: str) -> str:
         'airport), "arr_date": "YYYY-MM-DD", "arr_time": "HH:MM" (local time at the arrival airport), "terminal": '
         'departure terminal or null, "booking_ref": booking reference or null, "who": list of the passengers\' first '
         'names}], "note": short comment or ""}. '
+        "If it is instead a car park booking (airport parking), answer "
+        '{"flights": [], "parking": {"name": the car park / company name as written, "address": street address or '
+        'null, "from_date": "YYYY-MM-DD" drop-off date or null, "to_date": "YYYY-MM-DD" pick-up date or null, '
+        '"shuttle_minutes": minutes by shuttle to the terminal if stated or null, "who": first names}, "note": ""}. '
         "One object per flight leg, including connections. If the year is missing, choose the next occurrence from "
         "today. If only the flight number and date are given without times, use the flight's regular schedule if you "
         f"know it and say so in note. Do not invent anything you do not know – leave it null. Write note in {city_lang}."

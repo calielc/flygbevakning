@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Odśwież",
       "description": "Odczytaj kalendarze i tablice od razu."
+    },
+    "parking": {
+      "name": "Jedzie sam i parkuje",
+      "description": "Podróżny jedzie sam na parking: powiązane z wylotem i powrotem. Puste miejsce wyłącza.",
+      "fields": {
+        "traveler": {
+          "name": "Podróżny",
+          "description": "Podróżny"
+        },
+        "place": {
+          "name": "Parking",
+          "description": "Parking"
+        },
+        "address": {
+          "name": "Adres",
+          "description": "Adres"
+        },
+        "from_date": {
+          "name": "Data wyjazdu",
+          "description": "Data wyjazdu"
+        },
+        "to_date": {
+          "name": "Data powrotu",
+          "description": "Data powrotu"
+        },
+        "shuttle_minutes": {
+          "name": "Bus (minuty)",
+          "description": "Bus (minuty)"
+        }
+      }
     }
   }
 }

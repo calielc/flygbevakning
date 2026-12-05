@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Actualizar",
       "description": "Leer ahora los calendarios y los paneles."
+    },
+    "parking": {
+      "name": "Conduce y aparca",
+      "description": "Un viajero conduce a un aparcamiento: se vincula a la ida y la vuelta. Lugar vacío lo desactiva.",
+      "fields": {
+        "traveler": {
+          "name": "Viajero",
+          "description": "Viajero"
+        },
+        "place": {
+          "name": "Aparcamiento",
+          "description": "Aparcamiento"
+        },
+        "address": {
+          "name": "Dirección",
+          "description": "Dirección"
+        },
+        "from_date": {
+          "name": "Fecha de salida",
+          "description": "Fecha de salida"
+        },
+        "to_date": {
+          "name": "Fecha de regreso",
+          "description": "Fecha de regreso"
+        },
+        "shuttle_minutes": {
+          "name": "Lanzadera (minutos)",
+          "description": "Lanzadera (minutos)"
+        }
+      }
     }
   }
 }

@@ -1,1 +1,26 @@
 refresh: {}
+parking:
+  fields:
+    traveler:
+      required: true
+      selector:
+        text:
+    place:
+      example: Flygets Långtidsparkering
+      selector:
+        text:
+    address:
+      selector:
+        text:
+    from_date:
+      selector:
+        date:
+    to_date:
+      selector:
+        date:
+    shuttle_minutes:
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min

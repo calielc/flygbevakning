@@ -20,6 +20,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .booking import (
+    norm_date,
     ai_task_entity, clean_leg, create_event, flight_event, match_travelers, parse_json, prefix, prompt,
 )
 from .const import (
@@ -30,7 +31,7 @@ from .i18n import lang_of, panel_texts, status, t
 from .lookup import find_number
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.4.1"
+VERSION = "2.5.0"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 
@@ -143,6 +144,8 @@ def _details(hass: HomeAssistant, key: str) -> dict | None:
     bk = hass.data[DOMAIN].get("bookings", {}).get(key) or {}
     return {
         "key": key, "nummer": f["nummer"], "vem": f.get("vem") or "", "skjuts": f.get("skjuts") or [], "typ": f["typ"],
+        "parkering": {k: v for k, v in (f.get("parkering") or {}).items() if k in ("namn", "eta", "hemma")} or None,
+        "senaste_parkering": w.last_parking or next((v["parkering"]["namn"] for v in w.flights.values() if v.get("parkering")), ""),
         "fran": f["fran"], "till": f["till"], "planerad_lokal": f["planerad_lokal"],
         "status": s.get("status") or (t(lang, code) if code else None),
         "tider": {"planerad": s.get("planerad") or sched.isoformat(), "beraknad": s.get("beraknad"), "faktisk": s.get("faktisk")},
@@ -190,6 +193,23 @@ class DriverView(HomeAssistantView):
         return self.json(_details(hass, str(body["key"])))
 
 
+class ParkingView(HomeAssistantView):
+    """Drives and parks: {"key", "plats": "P1"} – empty plats turns it off."""
+
+    url = "/api/flygbevakning/parking"
+    name = "api:flygbevakning:parking"
+
+    async def post(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app["hass"]
+        _check_admin(request)
+        body = await request.json()
+        key = str(body.get("key") or "")
+        err = await _watcher(hass).set_parking(key, str(body.get("plats") or ""))
+        if err:
+            return self.json_message(err, 400)
+        return self.json(_details(hass, key))
+
+
 class BookingFileView(HomeAssistantView):
     """The booking image/PDF for a flight (logged-in admins only)."""
 
@@ -225,13 +245,15 @@ class ParseView(HomeAssistantView):
         if not entity:
             return self.json_message(t(lang, "err_no_ai"), 400)
         reader = await request.multipart()
-        text, attachment, name = "", None, None
+        text, attachment, name, chosen = "", None, None, []
         while True:
             field = await reader.next()
             if field is None:
                 break
             if field.name == "text":
                 text = (await field.text())[:4000]
+            elif field.name == "vem":
+                chosen = [x for x in (await field.text()).split(",") if x]
             elif field.name == "file":
                 mime = (field.headers.get("Content-Type") or "").lower()
                 if not mime or mime == "application/octet-stream":
@@ -268,6 +290,21 @@ class ParseView(HomeAssistantView):
         except (ValueError, json.JSONDecodeError):
             return self.json({"ben": [], "file": name, "note": t(lang, "err_format")})
         travelers = list(w.conf.get(CONF_TRAVELERS) or [])
+        travelers = list(w.conf.get(CONF_TRAVELERS) or [])
+        park = parsed.get("parking")
+        if isinstance(park, dict) and park.get("name") and not parsed.get("flights"):
+            who = [n for n in travelers if n in chosen] or match_travelers(park.get("who") or [], travelers, lang)
+            try:
+                shuttle = int(park.get("shuttle_minutes") or 0) or None
+            except (TypeError, ValueError):
+                shuttle = None
+            res = await w.attach_parking(who, str(park["name"]).strip()[:40], str(park.get("address") or "")[:120],
+                                         norm_date(park.get("from_date")), norm_date(park.get("to_date")), shuttle)
+            if isinstance(res, str):
+                return self.json({"ben": [], "file": name, "note": res})
+            flights = ", ".join(f"{x['nummer']} {x['datum'][8:10]}/{x['datum'][5:7]}" for x in res)
+            return self.json({"ben": [], "file": name,
+                              "parkering": t(lang, "park_linked", place=str(park["name"]).strip(), flights=flights)})
         legs, notes = [], [parsed.get("note") or ""]
         for b in parsed.get("flights") or []:
             if isinstance(b, dict) and (r := clean_leg(b)):
@@ -413,7 +450,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "www"), False)]
         )
-        for view in (ListView(), FlightView(), DriverView(), BookingFileView(), ParseView(), SaveView()):
+        for view in (ListView(), FlightView(), DriverView(), ParkingView(), BookingFileView(), ParseView(), SaveView()):
             hass.http.register_view(view)
         data["views"] = True
     await panel_custom.async_register_panel(

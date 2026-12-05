@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Uppdatera",
       "description": "Läs kalendrarna och tavlorna direkt."
+    },
+    "parking": {
+      "name": "Kör själv och parkerar",
+      "description": "En resenär kör själv till en parkering: kopplas till avresan och hemresan. Tom plats stänger av.",
+      "fields": {
+        "traveler": {
+          "name": "Resenär",
+          "description": "Resenär"
+        },
+        "place": {
+          "name": "Parkering",
+          "description": "Parkering"
+        },
+        "address": {
+          "name": "Adress",
+          "description": "Adress"
+        },
+        "from_date": {
+          "name": "Datum för avresa",
+          "description": "Datum för avresa"
+        },
+        "to_date": {
+          "name": "Datum för hemresa",
+          "description": "Datum för hemresa"
+        },
+        "shuttle_minutes": {
+          "name": "Buss (minuter)",
+          "description": "Buss (minuter)"
+        }
+      }
     }
   }
 }

@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Actualiser",
       "description": "Lire tout de suite les calendriers et les tableaux."
+    },
+    "parking": {
+      "name": "Conduit et se gare",
+      "description": "Un voyageur conduit jusqu'à un parking : lié au départ et au retour. Lieu vide = désactivé.",
+      "fields": {
+        "traveler": {
+          "name": "Voyageur",
+          "description": "Voyageur"
+        },
+        "place": {
+          "name": "Parking",
+          "description": "Parking"
+        },
+        "address": {
+          "name": "Adresse",
+          "description": "Adresse"
+        },
+        "from_date": {
+          "name": "Date de départ",
+          "description": "Date de départ"
+        },
+        "to_date": {
+          "name": "Date de retour",
+          "description": "Date de retour"
+        },
+        "shuttle_minutes": {
+          "name": "Navette (minutes)",
+          "description": "Navette (minutes)"
+        }
+      }
     }
   }
 }

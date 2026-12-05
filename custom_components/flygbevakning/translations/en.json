@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Refresh",
       "description": "Read the calendars and the boards right away."
+    },
+    "parking": {
+      "name": "Drives and parks",
+      "description": "A traveler drives to a car park: linked to their departure and flight home. Empty place turns it off.",
+      "fields": {
+        "traveler": {
+          "name": "Traveler",
+          "description": "Traveler"
+        },
+        "place": {
+          "name": "Car park",
+          "description": "Car park"
+        },
+        "address": {
+          "name": "Address",
+          "description": "Address"
+        },
+        "from_date": {
+          "name": "Drop-off date",
+          "description": "Drop-off date"
+        },
+        "to_date": {
+          "name": "Pick-up date",
+          "description": "Pick-up date"
+        },
+        "shuttle_minutes": {
+          "name": "Shuttle (minutes)",
+          "description": "Shuttle (minutes)"
+        }
+      }
     }
   }
 }

@@ -83,6 +83,7 @@ class FlygbevakningPanel extends HTMLElement {
     const fd = new FormData();
     if (fil) fd.append("file", fil, fil.name);
     else fd.append("text", this._text);
+    fd.append("vem", this._vem.join(","));
     this._busy = this.t("reading");
     this._msg = null;
     this._render();
@@ -101,7 +102,11 @@ class FlygbevakningPanel extends HTMLElement {
       // Passengers the AI saw are preselected if nobody is chosen.
       if (!this._vem.length) this._vem = [...new Set(ben.flatMap((b) => b.who || []))];
       if (!fil) this._text = "";
-      this._msg = ben.length
+      if (body.parkering) {
+        this._msg = { typ: "info", text: body.parkering };
+        if (!fil) this._text = "";
+        await this._ladda?.();
+      } else this._msg = ben.length
         ? !fil
           ? { typ: "info", text: this.t("check_times") + (body.note || "") }
           : body.note ? { typ: "info", text: body.note } : null
@@ -232,6 +237,31 @@ class FlygbevakningPanel extends HTMLElement {
       <div class="chips">${namn.map((n) => `<button class="chip ${valda.includes(n) ? "kor" : ""}" data-kor="${esc(n)}" ${this._busy ? "disabled" : ""}>${valda.includes(n) ? "🚗 " : ""}${esc(n)}</button>`).join("")}</div></div>`;
   }
 
+  _parkHtml(d) {
+    const p = d.parkering;
+    const varde = p ? p.namn : d.senaste_parkering || "";
+    const info = p && p.hemma ? "🏠" : p && p.eta ? `ETA ${hm(p.eta)}` : "";
+    return `<div class="card"><h3>🅿️ ${esc(this.t("park_h"))}</h3>
+      <p class="dim">${esc(this.t("park_hint"))}</p>
+      <div class="knappar"><input id="parkplats" value="${esc(varde)}" placeholder="P1" style="width:8em">
+        <button class="btn" id="parkspara" ${this._busy ? "disabled" : ""}>${esc(this.t("park_set"))}</button>
+        ${p ? `<button class="btn sek" id="parkbort" ${this._busy ? "disabled" : ""}>${esc(this.t("park_remove"))}</button>` : ""}
+        ${p ? `<span>✅ ${esc(p.namn)}${info ? " · " + esc(info) : ""}</span>` : ""}</div></div>`;
+  }
+
+  async _parkera(plats) {
+    if (this._busy) return;
+    this._busy = true;
+    this._render();
+    try {
+      this._detalj = await this._hass.callApi("POST", "flygbevakning/parking", { key: this._vald, plats });
+    } catch (e) {
+      alert(e.body?.message || e.message || String(e));
+    }
+    this._busy = false;
+    this._render();
+  }
+
   async _bytForare(n) {
     const d = this._detalj;
     if (!d || this._busy) return;
@@ -332,6 +362,7 @@ class FlygbevakningPanel extends HTMLElement {
         }
       </div>
       ${this._forareHtml(d)}
+      ${this._parkHtml(d)}
       <div class="card"><h3>${esc(this.t("at", { airport: hem }))}</h3>
         ${rad(this.t("terminal"), a.terminal)}
         ${rad(this.t("gate"), a.gate)}
@@ -600,6 +631,10 @@ class FlygbevakningPanel extends HTMLElement {
       if (hb) hb.onclick = () => this._stang();
       const nu = r.querySelector("#nu");
       if (nu) nu.onclick = () => this._uppdateraNu();
+      const ps = r.querySelector("#parkspara");
+      if (ps) ps.onclick = () => this._parkera(r.querySelector("#parkplats").value.trim());
+      const pb = r.querySelector("#parkbort");
+      if (pb) pb.onclick = () => this._parkera("");
       r.querySelectorAll("[data-kor]").forEach((b) => (b.onclick = () => this._bytForare(b.dataset.kor)));
       return;
     }

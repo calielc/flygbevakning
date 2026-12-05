@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Aktualisieren",
       "description": "Kalender und Tafeln sofort lesen."
+    },
+    "parking": {
+      "name": "Fährt selbst und parkt",
+      "description": "Ein Reisender fährt selbst zu einem Parkplatz: mit Hin- und Rückflug verknüpft. Leerer Ort schaltet aus.",
+      "fields": {
+        "traveler": {
+          "name": "Reisender",
+          "description": "Reisender"
+        },
+        "place": {
+          "name": "Parkplatz",
+          "description": "Parkplatz"
+        },
+        "address": {
+          "name": "Adresse",
+          "description": "Adresse"
+        },
+        "from_date": {
+          "name": "Abreisedatum",
+          "description": "Abreisedatum"
+        },
+        "to_date": {
+          "name": "Rückreisedatum",
+          "description": "Rückreisedatum"
+        },
+        "shuttle_minutes": {
+          "name": "Shuttle (Minuten)",
+          "description": "Shuttle (Minuten)"
+        }
+      }
     }
   }
 }

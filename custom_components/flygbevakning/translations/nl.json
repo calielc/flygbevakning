@@ -149,6 +149,36 @@
     "refresh": {
       "name": "Verversen",
       "description": "Lees de agenda's en borden meteen."
+    },
+    "parking": {
+      "name": "Rijdt zelf en parkeert",
+      "description": "Een reiziger rijdt zelf naar een parkeerplaats: gekoppeld aan heen- en terugvlucht. Lege plaats zet het uit.",
+      "fields": {
+        "traveler": {
+          "name": "Reiziger",
+          "description": "Reiziger"
+        },
+        "place": {
+          "name": "Parkeerplaats",
+          "description": "Parkeerplaats"
+        },
+        "address": {
+          "name": "Adres",
+          "description": "Adres"
+        },
+        "from_date": {
+          "name": "Vertrekdatum",
+          "description": "Vertrekdatum"
+        },
+        "to_date": {
+          "name": "Terugreisdatum",
+          "description": "Terugreisdatum"
+        },
+        "shuttle_minutes": {
+          "name": "Shuttle (minuten)",
+          "description": "Shuttle (minuten)"
+        }
+      }
     }
   }
 }

@@ -28,6 +28,7 @@ from .const import (
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
 )
 from . import live as live_activity
+from . import parking
 from .i18n import driver_labels, lang_of, status, t
 from .sources import (
     _epoch, _hm, _num, _utc, candidates, find_on_board, norm_aena, norm_dxb, norm_hamad, norm_kef, parse_avinor,
@@ -48,6 +49,7 @@ class Watcher:
         self.flights: dict[str, dict] = {}  # key "QR168_2026-11-12_departures"
         self._cache: dict[tuple[str, str], tuple[dt.datetime, list]] = {}
         self._airport_xy: tuple[float, float] | None = None
+        self.last_parking = ""
         self._zones: dict[str, dt.tzinfo] = {}  # resolved in async_load, so no disk I/O on the event loop
 
     # ---- helpers
@@ -254,6 +256,8 @@ class Watcher:
             if kind_ev in seen:
                 continue
             seen.append(kind_ev)
+            if kind_ev == "landed" and f["typ"] == "arrivals":
+                f["landade"] = (_epoch(data.get("time_real_arrival")) or dt_util.utcnow()).isoformat()
             if (f["typ"] == "arrivals" and kind_ev == "arrived_gate") or (f["typ"] == "departures" and kind_ev == "landed"):
                 f["fr24_klar"] = True
             line = self.fr24_line(f["typ"], kind_ev, data)
@@ -564,7 +568,10 @@ class Watcher:
         self._save()
 
     async def _poll_one(self, key: str, f: dict, now: dt.datetime) -> None:
-        await self.leave_check(f, now)
+        if f.get("parkering"):
+            await parking.check(self, f, now)  # drives and parks: no pick-up, ETA home instead
+        else:
+            await self.leave_check(f, now)
         other = await self.remote_info(f, now)  # its own time window
         if other:
             await self._log_and_notify(f, other, now, (f["fran"] if f["typ"] == "arrivals" else f["till"]).lower())
@@ -673,11 +680,11 @@ class Watcher:
         cc = str(getattr(self.hass.config, "country", "") or "").upper()
         return "us" if cc == "US" else "na" if cc in ("CA", "MX") else "il" if cc == "IL" else "au" if cc in ("AU", "NZ") else "eu"
 
-    async def drive_minutes(self) -> int | None:
-        """Driving time from home to the airport in the traffic right now (Waze Travel Time integration)."""
+    async def drive_minutes(self, a: tuple[float, float] | None = None, b: tuple[float, float] | None = None) -> int | None:
+        """Driving time in the traffic right now (Waze Travel Time integration). Default: home → the airport."""
         if not self.hass.services.has_service("waze_travel_time", "get_travel_times"):
             return None
-        a, b = self._origin_xy(), await self.airport_xy()
+        a, b = a or self._origin_xy(), b or await self.airport_xy()
         if not a or not b:
             return None
         try:
@@ -930,6 +937,62 @@ class Watcher:
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Notification to %s failed: %s", target, err)
         return True
+
+    async def attach_parking(self, who: list[str], place: str, address: str = "", start: str | None = None,
+                             end: str | None = None, shuttle: int | None = None) -> list[dict] | str:
+        """A car park booking (read from a confirmation) → the traveler's departure (on `start`, else the next one)
+        and the flight home (on `end`, else the next one). Returns the flights, or an error text."""
+        now = dt_util.now()
+
+        def mine(f: dict) -> bool:
+            return not who or bool(set(self.travelers_of(f)) & set(who))
+
+        deps = sorted((f["planerad_lokal"], k) for k, f in self.flights.items()
+                      if f["typ"] == "departures" and mine(f) and dt_util.parse_datetime(f["planerad_lokal"]) > now)
+        if not deps:
+            return self._t("park_no_flight")
+        key = next((k for d, k in deps if start and d[:10] == start), deps[0][1])
+        err = await self.set_parking(key, place, address, shuttle, end)
+        if err:
+            return err
+        keys = [key] + ([self.flights[key]["parkering"]["koppling"]] if self.flights[key]["parkering"].get("koppling") else [])
+        return [{"nummer": self.flights[k]["nummer"], "datum": self.flights[k]["datum"]} for k in keys]
+
+    async def set_parking(self, key: str, place: str, address: str = "", shuttle: int | None = None,
+                          end: str | None = None) -> str | None:
+        """Drives and parks at `place` (empty = off). Also set on the same traveler's next flight home.
+        Returns an error text, or None."""
+        f = self.flights.get(key)
+        if not f:
+            return self._t("err_gone")
+        place = place.strip()[:40]
+        if not place:
+            keys = [key]
+            p = f.get("parkering")
+            if p and p.get("koppling"):
+                keys.append(p["koppling"])
+            for k in keys:
+                if k in self.flights:
+                    self.flights[k].pop("parkering", None)
+            self._save()
+            return None
+        xy = await parking.geocode(self, place, address)
+        if not xy:
+            return self._t("park_err", place=place)
+        p = {"namn": place, "lat": xy[0], "lon": xy[1], "buss": int(shuttle or parking.SHUTTLE)}
+        f["parkering"] = dict(p)
+        if f["typ"] == "departures":
+            sched = dt_util.parse_datetime(f["planerad_lokal"])
+            home = sorted((v["planerad_lokal"], k) for k, v in self.flights.items()
+                          if v["typ"] == "arrivals" and v.get("vem") == f.get("vem")
+                          and sched < dt_util.parse_datetime(v["planerad_lokal"]) < sched + dt.timedelta(days=60))
+            if home:
+                k = next((k for d, k in home if end and d[:10] == end), home[0][1])
+                self.flights[k]["parkering"] = dict(p)
+                f["parkering"]["koppling"] = k
+        self.last_parking = place
+        self._save()
+        return None
 
     def fr24_url(self, f: dict) -> str:
         """The flight on Flightradar24's map while it is tracked, otherwise the flight number's page."""
