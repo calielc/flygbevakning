@@ -981,6 +981,7 @@ class Watcher:
             return self._t("park_err", place=place)
         p = {"namn": place, "lat": xy[0], "lon": xy[1], "buss": int(shuttle or parking.SHUTTLE)}
         f["parkering"] = dict(p)
+        f["skjuts_byte"] = f["skjuts"] = []  # drives themselves: nobody picks up / drops off
         if f["typ"] == "departures":
             sched = dt_util.parse_datetime(f["planerad_lokal"])
             home = sorted((v["planerad_lokal"], k) for k, v in self.flights.items()
@@ -989,6 +990,7 @@ class Watcher:
             if home:
                 k = next((k for d, k in home if end and d[:10] == end), home[0][1])
                 self.flights[k]["parkering"] = dict(p)
+                self.flights[k]["skjuts_byte"] = self.flights[k]["skjuts"] = []
                 f["parkering"]["koppling"] = k
         self.last_parking = place
         self._save()
