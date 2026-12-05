@@ -31,7 +31,7 @@ from .i18n import lang_of, panel_texts, status, t
 from .lookup import find_number
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 
@@ -252,6 +252,12 @@ class ParseView(HomeAssistantView):
                 break
             if field.name == "text":
                 text = (await field.text())[:4000]
+            elif field.name == "fil":  # answering a question about a booking already uploaded: read it again
+                prev = (await field.text()).strip()
+                path = _booking_dir(hass) / prev
+                if re.fullmatch(r"\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}", prev) and await hass.async_add_executor_job(path.is_file):
+                    name = prev
+                    attachment = {"media_content_type": mimetypes.guess_type(prev)[0] or "image/png", "path": path}
             elif field.name == "vem":
                 chosen = [x for x in (await field.text()).split(",") if x]
             elif field.name == "file":
@@ -298,6 +304,8 @@ class ParseView(HomeAssistantView):
                 shuttle = int(park.get("shuttle_minutes") or 0) or None
             except (TypeError, ValueError):
                 shuttle = None
+            if not who:
+                return self.json({"ben": [], "file": name, "fraga": t(lang, "q_park_who", place=str(park["name"]).strip())})
             res = await w.attach_parking(who, str(park["name"]).strip()[:40], str(park.get("address") or "")[:120],
                                          norm_date(park.get("from_date")), norm_date(park.get("to_date")), shuttle)
             if isinstance(res, str):
@@ -306,6 +314,7 @@ class ParseView(HomeAssistantView):
             return self.json({"ben": [], "file": name,
                               "parkering": t(lang, "park_linked", place=str(park["name"]).strip(), flights=flights)})
         legs, notes = [], [parsed.get("note") or ""]
+        questions = [str(parsed.get("question") or "").strip()[:300]]
         for b in parsed.get("flights") or []:
             if isinstance(b, dict) and (r := clean_leg(b)):
                 r["who"] = match_travelers(r["who"], travelers, lang)
@@ -315,10 +324,11 @@ class ParseView(HomeAssistantView):
                         r["number"] = num
                         notes.append(t(lang, "num_from_fr24", num=num, route=route))
                     else:
-                        notes.append(t(lang, "num_not_found", route=route))
+                        questions.append(t(lang, "q_number", route=route))
                 r.pop("airline", None)
                 legs.append(r)
-        return self.json({"ben": legs, "file": name, "note": " ".join(n for n in notes if n)})
+        return self.json({"ben": legs, "file": name, "note": " ".join(n for n in notes if n),
+                          "fraga": " ".join(q for q in questions if q)})
 
     async def _ask(self, hass: HomeAssistant, data: dict, attachment: dict | None, lang: str):
         """Call ai_task.generate_data, retrying when the AI service is overloaded."""

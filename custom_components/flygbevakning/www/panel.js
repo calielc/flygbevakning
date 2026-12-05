@@ -79,9 +79,13 @@ class FlygbevakningPanel extends HTMLElement {
     this._render();
   }
 
-  async _tolka(fil) {
+  async _tolka(fil, svar) {
     const fd = new FormData();
-    if (fil) fd.append("file", fil, fil.name);
+    if (svar) {
+      // Answer to the AI's question: the same booking is read again with the question and the answer.
+      fd.append("text", (svar.text ? svar.text + "\n\n" : "") + "Question: " + svar.fraga + "\nAnswer: " + svar.svar);
+      if (svar.file) fd.append("fil", svar.file);
+    } else if (fil) fd.append("file", fil, fil.name);
     else fd.append("text", this._text);
     fd.append("vem", this._vem.join(","));
     this._busy = this.t("reading");
@@ -92,7 +96,15 @@ class FlygbevakningPanel extends HTMLElement {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.message || res.statusText);
       const ben = body.ben || [];
-      const kalltext = fil ? "" : this._text;
+      const kalltext = svar ? svar.text : fil ? "" : this._text;
+      this._fraga = null;
+      if (body.fraga) {
+        // Something is missing that neither the booking nor Flightradar24 had: ask, and hold the legs until answered.
+        this._fraga = { fraga: body.fraga, file: body.file || "", text: kalltext, ben, note: body.note || "" };
+        if (!fil && !svar) this._text = "";
+        this._busy = "";
+        return this._render();
+      }
       ben.forEach((b) => {
         b._id = Math.random().toString(36).slice(2);
         b._file = body.file || ""; // the booking is kept with the flight (shown on its detail view)
@@ -598,6 +610,10 @@ class FlygbevakningPanel extends HTMLElement {
       <main>${this._inst ? this._instHtml() : this._vald ? this._detaljHtml() : `
         ${this._msg ? `<div class="msg ${this._msg.typ}">${esc(this._msg.text)}</div>` : ""}
         <div class="card">
+          ${this._fraga ? `<div class="msg info">❓ ${esc(this._fraga.fraga)}</div>
+          <input id="fsvar" placeholder="${esc(this.t("q_ph"))}" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:var(--card-background-color);color:inherit;font:inherit">
+          <div class="knappar"><button class="btn" id="fsvara" ${this._busy ? "disabled" : ""}>${esc(this.t("q_answer"))}</button>
+            <button class="btn sek" id="fhoppa" ${this._busy ? "disabled" : ""}>${esc(this.t("q_skip"))}</button></div>` : ""}
           <h2>${esc(this.t("add_flight"))}</h2>
           ${this._familj.length ? `<h3>${esc(this.t("who"))}</h3><p class="dim">${esc(this.t("who_hint"))}</p>` : ""}
           <div class="chips">${chips}</div>
@@ -682,6 +698,25 @@ class FlygbevakningPanel extends HTMLElement {
     }));
     const s = r.querySelector("#spara");
     if (s) s.onclick = () => this._spara();
+    const fs = r.querySelector("#fsvar");
+    const svara = () => {
+      const v = fs.value.trim() || this._vem.join(", ");
+      if (v) this._tolka(null, { ...this._fraga, svar: v });
+    };
+    if (fs) {
+      fs.focus();
+      fs.onkeydown = (e) => e.key === "Enter" && svara();
+      r.querySelector("#fsvara").onclick = svara;
+      r.querySelector("#fhoppa").onclick = () => {
+        // Skip: the legs as read go to the form to fill in by hand.
+        const f = this._fraga;
+        this._fraga = null;
+        this._ben.push(...f.ben);
+        if (!this._vem.length) this._vem = [...new Set(f.ben.flatMap((b) => b.who || []))];
+        this._msg = f.note ? { typ: "info", text: f.note } : null;
+        this._render();
+      };
+    }
   }
 }
 

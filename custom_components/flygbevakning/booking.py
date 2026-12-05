@@ -57,14 +57,18 @@ def prompt(lang: str) -> str:
         f'city name in {city_lang}, "dep_date": "YYYY-MM-DD", "dep_time": "HH:MM" (local time at the departure '
         'airport), "arr_date": "YYYY-MM-DD", "arr_time": "HH:MM" (local time at the arrival airport), "terminal": '
         'departure terminal or null, "booking_ref": booking reference or null, "who": list of the passengers\' first '
-        'names}], "note": short comment or ""}. '
+        'names}], "note": short comment or "", "question": "" (see below)}. '
         "If it is instead a car park booking (airport parking), answer "
         '{"flights": [], "parking": {"name": the car park / company name as written, "address": street address or '
         'null, "from_date": "YYYY-MM-DD" drop-off date or null, "to_date": "YYYY-MM-DD" pick-up date or null, '
-        '"shuttle_minutes": minutes by shuttle to the terminal if stated or null, "who": first names}, "note": ""}. '
+        '"shuttle_minutes": minutes by shuttle to the terminal if stated or null, "who": first names}, "note": "", "question": ""}. '
         "One object per flight leg, including connections. If the year is missing, choose the next occurrence from "
         "today. If only the flight number and date are given without times, use the flight's regular schedule if you "
-        f"know it and say so in note. Do not invent anything you do not know – leave it null. Write note in {city_lang}."
+        f"know it and say so in note. Do not invent anything you do not know – leave it null. Write note in {city_lang}. "
+        "question: if something essential is missing and cannot be looked up, ask the user ONE short question about it "
+        f"in {city_lang}, otherwise \"\". Do not ask about a flight number when route, date and time are known (it is "
+        "looked up), nor about parking dates (they are taken as the trip's departure and return). If the text from "
+        "the user answers an earlier question, use the answer."
     )
 
 
