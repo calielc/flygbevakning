@@ -125,7 +125,8 @@ class Watcher:
                 drivers = self._drivers_in(ev.description or "")
                 f = self.flights.setdefault(key, {"senast": None, "notiser": []})
                 f.update(nummer=num, fran=src, till=dst, datum=day, typ=kind, planerad_lokal=sched.isoformat(),
-                         titel=ev.summary, vem=who, kalender=eid, skjuts=drivers,
+                         titel=ev.summary, vem=who, kalender=eid,
+                         skjuts=f["skjuts_byte"] if f.get("skjuts_byte") is not None else drivers,
                          andra_lokal=f"{o_day} {o_hhmm}" if o_day and o_hhmm else f.get("andra_lokal"))
         # Forget flights that are no longer in the calendar and have passed.
         for key in list(self.flights):
@@ -883,6 +884,52 @@ class Watcher:
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target, err)
+
+    async def set_drivers(self, key: str, names: list[str]) -> bool:
+        """Change who picks up / drops off (the calendar may be create-only, so it is kept here and wins over the
+        event). The new and the released drivers are told; if one of them has no phone here, the phones for all
+        flights get it so someone can call them."""
+        f = self.flights.get(key)
+        if not f:
+            return False
+        travelers = list(self.conf.get(CONF_TRAVELERS) or [])
+        names = [n for n in travelers if n in names and n not in self.travelers_of(f)]
+        old = list(f.get("skjuts") or [])
+        if names == old:
+            return True
+        f["skjuts_byte"] = f["skjuts"] = names
+        now = dt_util.now()
+        sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
+        arr = f["typ"] == "arrivals"
+        what = self._t("drv_arr" if arr else "drv_dep", who=f.get("vem") or "", num=f["nummer"],
+                       place=f["fran"] if arr else f["till"], day=f"{sched:%d/%m}" if sched else "",
+                       time=_hm(sched) if sched else "")
+        new, off = [n for n in names if n not in old], [n for n in old if n not in names]
+        texts: list[tuple[list[str], str]] = []
+        if new:
+            texts.append((new, "🚗 " + " & ".join(new) + ": " + what))
+        if off:
+            texts.append((off, self._t("drv_off", names=" & ".join(off), who=f.get("vem") or "", num=f["nummer"],
+                                       new=" & ".join(names) or self._t("drv_nobody"))))
+        f["notiser"] = (f.get("notiser") or [])[-20:] + [{"tid": now.isoformat(), "text": [t for _, t in texts],
+                                                          "kalla": "driver"}]
+        self._save()
+        per = self.conf.get(CONF_TRAVELER_NOTIFY) or {}
+        fkey = self._key_of(f)
+        page = f"/{PANEL_PATH}?f={fkey}" if fkey else f"/{PANEL_PATH}"
+        for who, text in texts:
+            phones = sorted(self._phones_of(who))
+            if any(not per.get(n) for n in who):
+                phones += [p for p in self.conf.get(CONF_NOTIFY_ALL) or [] if p not in phones]
+            for target in dict.fromkeys(p for p in phones if isinstance(p, str) and "." in p):
+                dom, svc = target.split(".", 1)
+                try:
+                    await self.hass.services.async_call(dom, svc, {
+                        "title": "🚗 " + self._t("drv_title"), "message": text,
+                        "data": {"url": page, "clickAction": page, **ANDROID_DATA}}, blocking=False)
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Notification to %s failed: %s", target, err)
+        return True
 
     def fr24_url(self, f: dict) -> str:
         """The flight on Flightradar24's map while it is tracked, otherwise the flight number's page."""

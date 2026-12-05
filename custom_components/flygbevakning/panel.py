@@ -30,7 +30,7 @@ from .i18n import lang_of, panel_texts, status, t
 from .lookup import find_number
 
 _LOGGER = logging.getLogger(__name__)
-VERSION = "2.3.2"
+VERSION = "2.4.0"
 FILE_RE = re.compile(r"^\d{8}-\d{6}_[0-9a-f]{8}\.[a-z0-9]{2,5}$")
 STATUS_CODE = {"SCH": "status_scheduled", "AIR": "status_in_air", "LAN": "status_landed", "ACT": "status_departed"}
 
@@ -172,6 +172,22 @@ class FlightView(HomeAssistantView):
         if d is None:
             return self.json_message(t(lang_of(hass), "err_gone"), 404)
         return self.json(d)
+
+
+class DriverView(HomeAssistantView):
+    """Change who picks up / drops off: {"key", "skjuts": [names]}."""
+
+    url = "/api/flygbevakning/driver"
+    name = "api:flygbevakning:driver"
+
+    async def post(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app["hass"]
+        _check_admin(request)
+        body = await request.json()
+        names = [str(n) for n in body.get("skjuts") or [] if isinstance(n, str)]
+        if not await _watcher(hass).set_drivers(str(body.get("key") or ""), names):
+            return self.json_message(t(lang_of(hass), "err_gone"), 404)
+        return self.json(_details(hass, str(body["key"])))
 
 
 class BookingFileView(HomeAssistantView):
@@ -397,7 +413,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "www"), False)]
         )
-        for view in (ListView(), FlightView(), BookingFileView(), ParseView(), SaveView()):
+        for view in (ListView(), FlightView(), DriverView(), BookingFileView(), ParseView(), SaveView()):
             hass.http.register_view(view)
         data["views"] = True
     await panel_custom.async_register_panel(

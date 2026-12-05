@@ -204,6 +204,33 @@ class FlygbevakningPanel extends HTMLElement {
     this._render();
   }
 
+  _forareHtml(d) {
+    const ombord = (d.vem || "").split(/\s*(?:,|&)\s*/).filter(Boolean);
+    const namn = this._familj.filter((n) => !ombord.includes(n));
+    if (!namn.length) return "";
+    const valda = d.skjuts || [];
+    return `<div class="card"><h3>🚗 ${esc(this.t(d.typ === "arrivals" ? "drv_pick" : "drv_drop"))}</h3>
+      <div class="chips">${namn.map((n) => `<button class="chip ${valda.includes(n) ? "kor" : ""}" data-kor="${esc(n)}" ${this._busy ? "disabled" : ""}>${valda.includes(n) ? "🚗 " : ""}${esc(n)}</button>`).join("")}</div></div>`;
+  }
+
+  async _bytForare(n) {
+    const d = this._detalj;
+    if (!d || this._busy) return;
+    const valda = d.skjuts || [];
+    const ny = valda.includes(n) ? valda.filter((x) => x !== n) : [...valda, n];
+    this._busy = true;
+    this._render();
+    try {
+      this._detalj = await this._hass.callApi("POST", "flygbevakning/driver", { key: this._vald, skjuts: ny });
+    } catch (e) {
+      this._detalj = d;
+      alert(e.body?.message || e.message || String(e));
+    }
+    this._busy = false;
+    this._render();
+    this._ladda?.();
+  }
+
   async _uppdateraNu() {
     this._busy = this.t("fetching");
     this._render();
@@ -284,6 +311,7 @@ class FlygbevakningPanel extends HTMLElement {
             : ""
         }
       </div>
+      ${this._forareHtml(d)}
       <div class="card"><h3>${esc(this.t("at", { airport: hem }))}</h3>
         ${rad(this.t("terminal"), a.terminal)}
         ${rad(this.t("gate"), a.gate)}
@@ -548,6 +576,7 @@ class FlygbevakningPanel extends HTMLElement {
       if (tb) tb.onclick = () => this._stang();
       const nu = r.querySelector("#nu");
       if (nu) nu.onclick = () => this._uppdateraNu();
+      r.querySelectorAll("[data-kor]").forEach((b) => (b.onclick = () => this._bytForare(b.dataset.kor)));
       return;
     }
     r.querySelectorAll("li.flyg").forEach((li) => (li.onclick = () => this._oppna(li.dataset.key)));
