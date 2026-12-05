@@ -27,6 +27,7 @@ from .const import (
     FR24_BEFORE, MAX_BYTES, PANEL_PATH, REMOTE, STATIC_URL, STATUS_KEY, WATCH_BEFORE,
 )
 from .i18n import lang_of, panel_texts, status, t
+from .lookup import find_number
 
 _LOGGER = logging.getLogger(__name__)
 VERSION = "2.3.2"
@@ -251,12 +252,20 @@ class ParseView(HomeAssistantView):
         except (ValueError, json.JSONDecodeError):
             return self.json({"ben": [], "file": name, "note": t(lang, "err_format")})
         travelers = list(w.conf.get(CONF_TRAVELERS) or [])
-        legs = []
+        legs, notes = [], [parsed.get("note") or ""]
         for b in parsed.get("flights") or []:
             if isinstance(b, dict) and (r := clean_leg(b)):
                 r["who"] = match_travelers(r["who"], travelers, lang)
+                if not r["number"]:
+                    route = f"{r['from']}→{r['to']} {r['dep_date']} {r['dep_time']}"
+                    if num := await find_number(hass, r, r["airline"]):
+                        r["number"] = num
+                        notes.append(t(lang, "num_from_fr24", num=num, route=route))
+                    else:
+                        notes.append(t(lang, "num_not_found", route=route))
+                r.pop("airline", None)
                 legs.append(r)
-        return self.json({"ben": legs, "file": name, "note": parsed.get("note") or ""})
+        return self.json({"ben": legs, "file": name, "note": " ".join(n for n in notes if n)})
 
     async def _ask(self, hass: HomeAssistant, data: dict, attachment: dict | None, lang: str):
         """Call ai_task.generate_data, retrying when the AI service is overloaded."""

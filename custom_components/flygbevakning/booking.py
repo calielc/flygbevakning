@@ -51,7 +51,8 @@ def prompt(lang: str) -> str:
     return (
         f"Today's date is {today}. You are reading a flight booking, itinerary, boarding pass or a short text about a "
         "flight. Answer ONLY with valid JSON, no markdown: "
-        '{"flights": [{"number": flight number without spaces (e.g. "QR168"), "from": IATA code of the departure '
+        '{"flights": [{"number": flight number without spaces (e.g. "QR168") or null if it is not shown, "airline": '
+        'airline name or IATA code (also from a logo) or null, "from": IATA code of the departure '
         f'airport, "to": IATA code of the arrival airport, "from_name": the city name in {city_lang}, "to_name": the '
         f'city name in {city_lang}, "dep_date": "YYYY-MM-DD", "dep_time": "HH:MM" (local time at the departure '
         'airport), "arr_date": "YYYY-MM-DD", "arr_time": "HH:MM" (local time at the arrival airport), "terminal": '
@@ -66,7 +67,9 @@ def prompt(lang: str) -> str:
 def clean_leg(b: dict) -> dict | None:
     num = re.sub(r"\s+", "", str(b.get("number") or "")).upper()
     if not FLIGHT_RE.match(num):
-        return None
+        num = ""  # looked up in Flightradar24 from route and time (lookup.py) – needs from, to, date and time
+        if not (b.get("from") and b.get("to") and norm_date(b.get("dep_date")) and norm_time(b.get("dep_time"))):
+            return None
     who = b.get("who") or []
     if isinstance(who, str):
         who = [w for w in re.split(r"\s*(?:,|&|\band\b|\boch\b)\s*", who) if w]
@@ -83,6 +86,7 @@ def clean_leg(b: dict) -> dict | None:
         "terminal": str(b.get("terminal")).strip()[:10] if b.get("terminal") else None,
         "booking_ref": str(b.get("booking_ref")).strip()[:20] if b.get("booking_ref") else None,
         "who": [str(w).strip()[:40] for w in who if str(w).strip()][:10],
+        "airline": str(b.get("airline") or "").strip()[:40],
     }
 
 
