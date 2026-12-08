@@ -51,6 +51,23 @@ def current_flight(watcher, traveler: str) -> dict | None:
     return min(mine, key=lambda x: x[0])[1] if mine else None
 
 
+# Attribute name → Flightradar24 field (after "airport_origin_" / "airport_destination_").
+AIRPORT_FIELDS = {"name": "name", "city": "city", "country": "country_name", "country_code": "country_code",
+                  "latitude": "latitude", "longitude": "longitude", "time_zone": "timezone_abbr"}
+
+
+def airport(watcher, f: dict, end: str) -> dict:
+    """What is known about the "origin" or "destination" airport. Kept with the flight, because
+    Flightradar24 forgets it after arrival."""
+    fl = watcher.fr24_flight(f["nummer"]) or {}
+    found = {key: fl[f"airport_{end}_{field}"] for key, field in AIRPORT_FIELDS.items()
+             if fl.get(f"airport_{end}_{field}") not in (None, "", "N/A")}
+    # The same number can fly another route on another day.
+    if found and fl.get(f"airport_{end}_code_iata") in (None, f["fran" if end == "origin" else "till"]):
+        f.setdefault("flygplatser", {})[end] = found
+    return (f.get("flygplatser") or {}).get(end) or {}
+
+
 def values(watcher, f: dict) -> dict:
     """Everything the per-traveler sensors show."""
     fl = watcher.fr24_flight(f["nummer"]) or {}

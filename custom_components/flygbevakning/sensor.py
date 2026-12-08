@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_TRAVELERS, DOMAIN, SIGNAL
-from .current import STATUSES, current_flight, traveler_device, values
+from .current import STATUSES, airport, current_flight, traveler_device, values
 
 TRAVELER_SENSORS = (
     SensorEntityDescription(key="status", icon="mdi:airplane-marker", device_class=SensorDeviceClass.ENUM,
@@ -148,4 +148,7 @@ class TravelerSensor(CurrentFlight):
 
     @property
     def extra_state_attributes(self):
-        return None
+        key = self.entity_description.key
+        if key not in ("origin", "destination") or not (f := self._f):
+            return None
+        return airport(self.watcher, f, key)

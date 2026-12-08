@@ -33,7 +33,8 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
 - **One device per traveler** holds their flight sensors and device tracker.
 - **Current flight:** per traveler, from a day before the flight until 45 minutes after landing: the flight number,
   and separate sensors for status, origin, destination, departure, arrival, delay, progress, terminal, gate and
-  baggage belt.
+  baggage belt. Origin and destination carry the airport name, city, country, position and time zone as
+  attributes (from Flightradar24).
 - **Device trackers:** one per traveler (needs Flightradar24). It follows the plane from leaving the gate until
   arrival and has no position otherwise. Add it to the person in **Settings → People** to see them on the map.
 - **Live Activity (optional, off by default).** One live notification per flight that updates in place:
