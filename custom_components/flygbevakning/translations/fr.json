@@ -147,6 +147,9 @@
     "sensor": {
       "next_flight": {
         "name": "Prochain vol"
+      },
+      "current_flight": {
+        "name": "{name} vol en cours"
       }
     }
   },

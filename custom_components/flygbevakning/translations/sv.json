@@ -147,6 +147,9 @@
     "sensor": {
       "next_flight": {
         "name": "Nästa flyg"
+      },
+      "current_flight": {
+        "name": "{name} aktuellt flyg"
       }
     }
   },

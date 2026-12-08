@@ -147,6 +147,9 @@
     "sensor": {
       "next_flight": {
         "name": "Next flight"
+      },
+      "current_flight": {
+        "name": "{name} current flight"
       }
     }
   },

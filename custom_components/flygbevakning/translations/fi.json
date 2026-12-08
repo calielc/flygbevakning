@@ -147,6 +147,9 @@
     "sensor": {
       "next_flight": {
         "name": "Seuraava lento"
+      },
+      "current_flight": {
+        "name": "{name} nykyinen lento"
       }
     }
   },
