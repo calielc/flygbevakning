@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} vlucht"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} vlucht"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Volgende vlucht"
       },
       "current_flight": {
-        "name": "{name} huidige vlucht"
+        "name": "Vluchtnummer"
       },
       "flight_origin": {
-        "name": "{name} vlucht: vertrekplaats"
+        "name": "Vertrekplaats"
       },
       "flight_destination": {
-        "name": "{name} vlucht: bestemming"
+        "name": "Bestemming"
       },
       "flight_departure": {
-        "name": "{name} vlucht: vertrek"
+        "name": "Vertrek"
       },
       "flight_arrival": {
-        "name": "{name} vlucht: aankomst"
+        "name": "Aankomst"
       },
       "flight_delay": {
-        "name": "{name} vlucht: vertraging"
+        "name": "Vertraging"
       },
       "flight_progress": {
-        "name": "{name} vlucht: voortgang"
+        "name": "Voortgang"
       },
       "flight_terminal": {
-        "name": "{name} vlucht: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} vlucht: gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} vlucht: bagageband"
+        "name": "Bagageband"
       },
       "flight_status": {
-        "name": "{name} vlucht: status",
+        "name": "Status",
         "state": {
           "scheduled": "Gepland",
           "left_gate": "Gate verlaten",

@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} fly"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} fly"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Neste fly"
       },
       "current_flight": {
-        "name": "{name} gjeldende fly"
+        "name": "Flightnummer"
       },
       "flight_origin": {
-        "name": "{name} fly: fra"
+        "name": "Fra"
       },
       "flight_destination": {
-        "name": "{name} fly: til"
+        "name": "Til"
       },
       "flight_departure": {
-        "name": "{name} fly: avgang"
+        "name": "Avgang"
       },
       "flight_arrival": {
-        "name": "{name} fly: ankomst"
+        "name": "Ankomst"
       },
       "flight_delay": {
-        "name": "{name} fly: forsinkelse"
+        "name": "Forsinkelse"
       },
       "flight_progress": {
-        "name": "{name} fly: fremdrift"
+        "name": "Fremdrift"
       },
       "flight_terminal": {
-        "name": "{name} fly: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} fly: gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} fly: bagasjebånd"
+        "name": "Bagasjebånd"
       },
       "flight_status": {
-        "name": "{name} fly: status",
+        "name": "Status",
         "state": {
           "scheduled": "Planlagt",
           "left_gate": "Forlatt gaten",

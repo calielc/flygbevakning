@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} vuelo"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} vuelo"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Próximo vuelo"
       },
       "current_flight": {
-        "name": "{name} vuelo actual"
+        "name": "Número de vuelo"
       },
       "flight_origin": {
-        "name": "{name} vuelo: origen"
+        "name": "Origen"
       },
       "flight_destination": {
-        "name": "{name} vuelo: destino"
+        "name": "Destino"
       },
       "flight_departure": {
-        "name": "{name} vuelo: salida"
+        "name": "Salida"
       },
       "flight_arrival": {
-        "name": "{name} vuelo: llegada"
+        "name": "Llegada"
       },
       "flight_delay": {
-        "name": "{name} vuelo: retraso"
+        "name": "Retraso"
       },
       "flight_progress": {
-        "name": "{name} vuelo: progreso"
+        "name": "Progreso"
       },
       "flight_terminal": {
-        "name": "{name} vuelo: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} vuelo: puerta"
+        "name": "Puerta"
       },
       "flight_baggage_belt": {
-        "name": "{name} vuelo: cinta de equipajes"
+        "name": "Cinta de equipajes"
       },
       "flight_status": {
-        "name": "{name} vuelo: estado",
+        "name": "Estado",
         "state": {
           "scheduled": "Programado",
           "left_gate": "Salió de la puerta",

@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_TRAVELERS, DOMAIN, SIGNAL
-from .current import STATUSES, current_flight, values
+from .current import STATUSES, current_flight, traveler_device, values
 
 TRAVELER_SENSORS = (
     SensorEntityDescription(key="status", icon="mdi:airplane-marker", device_class=SensorDeviceClass.ENUM,
@@ -105,7 +105,7 @@ class CurrentFlight(SensorEntity):
         self.watcher = watcher
         self.traveler = traveler
         self._attr_unique_id = f"{DOMAIN}_current_{traveler.casefold()}"
-        self._attr_translation_placeholders = {"name": traveler}
+        self._attr_device_info = traveler_device(traveler)
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL, self._upd))

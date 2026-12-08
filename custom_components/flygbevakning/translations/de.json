@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} Flug"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} Flug"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Nächster Flug"
       },
       "current_flight": {
-        "name": "{name} aktueller Flug"
+        "name": "Flugnummer"
       },
       "flight_origin": {
-        "name": "{name} Flug: Startort"
+        "name": "Startort"
       },
       "flight_destination": {
-        "name": "{name} Flug: Ziel"
+        "name": "Ziel"
       },
       "flight_departure": {
-        "name": "{name} Flug: Abflug"
+        "name": "Abflug"
       },
       "flight_arrival": {
-        "name": "{name} Flug: Ankunft"
+        "name": "Ankunft"
       },
       "flight_delay": {
-        "name": "{name} Flug: Verspätung"
+        "name": "Verspätung"
       },
       "flight_progress": {
-        "name": "{name} Flug: Fortschritt"
+        "name": "Fortschritt"
       },
       "flight_terminal": {
-        "name": "{name} Flug: Terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} Flug: Gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} Flug: Gepäckband"
+        "name": "Gepäckband"
       },
       "flight_status": {
-        "name": "{name} Flug: Status",
+        "name": "Status",
         "state": {
           "scheduled": "Geplant",
           "left_gate": "Gate verlassen",

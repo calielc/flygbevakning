@@ -13,6 +13,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_TRAVELERS, DOMAIN, FR24_TRACKED, SIGNAL
+from .current import traveler_device
 from .sources import _epoch
 
 SAME_FLIGHT = dt.timedelta(hours=12)  # the same number flies every day: the timetable must match the booking
@@ -34,14 +35,14 @@ class TravelerTracker(TrackerEntity):
 
     _attr_should_poll = False
     _attr_has_entity_name = True
-    _attr_translation_key = "traveler_flight"
+    _attr_name = None  # the device's name
     _attr_icon = "mdi:airplane"
 
     def __init__(self, watcher, traveler: str) -> None:
         self.watcher = watcher
         self.traveler = traveler
         self._attr_unique_id = f"{DOMAIN}_tracker_{traveler.casefold()}"
-        self._attr_translation_placeholders = {"name": traveler}
+        self._attr_device_info = traveler_device(traveler)
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

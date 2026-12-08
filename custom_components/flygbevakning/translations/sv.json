@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} flyg"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} flyg"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Nästa flyg"
       },
       "current_flight": {
-        "name": "{name} aktuellt flyg"
+        "name": "Flygnummer"
       },
       "flight_origin": {
-        "name": "{name} flyg: från"
+        "name": "Från"
       },
       "flight_destination": {
-        "name": "{name} flyg: till"
+        "name": "Till"
       },
       "flight_departure": {
-        "name": "{name} flyg: avgång"
+        "name": "Avgång"
       },
       "flight_arrival": {
-        "name": "{name} flyg: ankomst"
+        "name": "Ankomst"
       },
       "flight_delay": {
-        "name": "{name} flyg: försening"
+        "name": "Försening"
       },
       "flight_progress": {
-        "name": "{name} flyg: förlopp"
+        "name": "Förlopp"
       },
       "flight_terminal": {
-        "name": "{name} flyg: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} flyg: gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} flyg: bagageband"
+        "name": "Bagageband"
       },
       "flight_status": {
-        "name": "{name} flyg: status",
+        "name": "Status",
         "state": {
           "scheduled": "Planerad",
           "left_gate": "Lämnat gaten",

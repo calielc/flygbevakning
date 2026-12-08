@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} lento"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} lento"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Seuraava lento"
       },
       "current_flight": {
-        "name": "{name} nykyinen lento"
+        "name": "Lennon numero"
       },
       "flight_origin": {
-        "name": "{name} lento: lähtöpaikka"
+        "name": "Lähtöpaikka"
       },
       "flight_destination": {
-        "name": "{name} lento: määränpää"
+        "name": "Määränpää"
       },
       "flight_departure": {
-        "name": "{name} lento: lähtö"
+        "name": "Lähtö"
       },
       "flight_arrival": {
-        "name": "{name} lento: saapuminen"
+        "name": "Saapuminen"
       },
       "flight_delay": {
-        "name": "{name} lento: viive"
+        "name": "Viive"
       },
       "flight_progress": {
-        "name": "{name} lento: eteneminen"
+        "name": "Eteneminen"
       },
       "flight_terminal": {
-        "name": "{name} lento: terminaali"
+        "name": "Terminaali"
       },
       "flight_gate": {
-        "name": "{name} lento: portti"
+        "name": "Portti"
       },
       "flight_baggage_belt": {
-        "name": "{name} lento: matkatavarahihna"
+        "name": "Matkatavarahihna"
       },
       "flight_status": {
-        "name": "{name} lento: tila",
+        "name": "Tila",
         "state": {
           "scheduled": "Aikataulussa",
           "left_gate": "Lähtenyt portilta",

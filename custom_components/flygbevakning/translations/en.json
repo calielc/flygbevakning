@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} flight"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} flight"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Next flight"
       },
       "current_flight": {
-        "name": "{name} current flight"
+        "name": "Flight number"
       },
       "flight_origin": {
-        "name": "{name} flight: origin"
+        "name": "Origin"
       },
       "flight_destination": {
-        "name": "{name} flight: destination"
+        "name": "Destination"
       },
       "flight_departure": {
-        "name": "{name} flight: departure"
+        "name": "Departure"
       },
       "flight_arrival": {
-        "name": "{name} flight: arrival"
+        "name": "Arrival"
       },
       "flight_delay": {
-        "name": "{name} flight: delay"
+        "name": "Delay"
       },
       "flight_progress": {
-        "name": "{name} flight: progress"
+        "name": "Progress"
       },
       "flight_terminal": {
-        "name": "{name} flight: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} flight: gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} flight: baggage belt"
+        "name": "Baggage belt"
       },
       "flight_status": {
-        "name": "{name} flight: status",
+        "name": "Status",
         "state": {
           "scheduled": "Scheduled",
           "left_gate": "Left the gate",

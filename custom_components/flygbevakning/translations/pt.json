@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} voo"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} voo"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Próximo voo"
       },
       "current_flight": {
-        "name": "{name} voo atual"
+        "name": "Número do voo"
       },
       "flight_origin": {
-        "name": "{name} voo: origem"
+        "name": "Origem"
       },
       "flight_destination": {
-        "name": "{name} voo: destino"
+        "name": "Destino"
       },
       "flight_departure": {
-        "name": "{name} voo: partida"
+        "name": "Partida"
       },
       "flight_arrival": {
-        "name": "{name} voo: chegada"
+        "name": "Chegada"
       },
       "flight_delay": {
-        "name": "{name} voo: atraso"
+        "name": "Atraso"
       },
       "flight_progress": {
-        "name": "{name} voo: progresso"
+        "name": "Progresso"
       },
       "flight_terminal": {
-        "name": "{name} voo: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} voo: porta"
+        "name": "Porta"
       },
       "flight_baggage_belt": {
-        "name": "{name} voo: tapete de bagagem"
+        "name": "Tapete de bagagem"
       },
       "flight_status": {
-        "name": "{name} voo: estado",
+        "name": "Estado",
         "state": {
           "scheduled": "Programado",
           "left_gate": "Saiu da porta",

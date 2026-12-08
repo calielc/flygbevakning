@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} volo"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} volo"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Prossimo volo"
       },
       "current_flight": {
-        "name": "{name} volo attuale"
+        "name": "Numero di volo"
       },
       "flight_origin": {
-        "name": "{name} volo: origine"
+        "name": "Origine"
       },
       "flight_destination": {
-        "name": "{name} volo: destinazione"
+        "name": "Destinazione"
       },
       "flight_departure": {
-        "name": "{name} volo: partenza"
+        "name": "Partenza"
       },
       "flight_arrival": {
-        "name": "{name} volo: arrivo"
+        "name": "Arrivo"
       },
       "flight_delay": {
-        "name": "{name} volo: ritardo"
+        "name": "Ritardo"
       },
       "flight_progress": {
-        "name": "{name} volo: avanzamento"
+        "name": "Avanzamento"
       },
       "flight_terminal": {
-        "name": "{name} volo: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} volo: gate"
+        "name": "Gate"
       },
       "flight_baggage_belt": {
-        "name": "{name} volo: nastro bagagli"
+        "name": "Nastro bagagli"
       },
       "flight_status": {
-        "name": "{name} volo: stato",
+        "name": "Stato",
         "state": {
           "scheduled": "Programmato",
           "left_gate": "Lasciato il gate",

@@ -4,15 +4,22 @@ from __future__ import annotations
 
 import datetime as dt
 
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.util import dt as dt_util
 
-from .const import WATCH_AFTER, WATCH_BEFORE
+from .const import DOMAIN, WATCH_AFTER, WATCH_BEFORE
 from .sources import _epoch, _utc
 
 # A long flight from home is still under way after WATCH_AFTER.
 GIVE_UP = {"arrivals": WATCH_AFTER, "departures": dt.timedelta(hours=18)}
 KEEP_AFTER_LANDING = dt.timedelta(minutes=45)  # long enough to fetch the bags
 STATUSES = ["scheduled", "left_gate", "in_air", "landed", "arrived", "cancelled"]
+
+
+def traveler_device(traveler: str) -> DeviceInfo:
+    """One device per traveler, holding their tracker and flight sensors."""
+    return DeviceInfo(identifiers={(DOMAIN, f"traveler_{traveler.casefold()}")}, entry_type=DeviceEntryType.SERVICE,
+                      translation_key="traveler", translation_placeholders={"name": traveler})
 
 
 def _parse(value) -> dt.datetime | None:

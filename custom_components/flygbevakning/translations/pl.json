@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} lot"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} lot"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Następny lot"
       },
       "current_flight": {
-        "name": "{name} bieżący lot"
+        "name": "Numer lotu"
       },
       "flight_origin": {
-        "name": "{name} lot: skąd"
+        "name": "Skąd"
       },
       "flight_destination": {
-        "name": "{name} lot: dokąd"
+        "name": "Dokąd"
       },
       "flight_departure": {
-        "name": "{name} lot: odlot"
+        "name": "Odlot"
       },
       "flight_arrival": {
-        "name": "{name} lot: przylot"
+        "name": "Przylot"
       },
       "flight_delay": {
-        "name": "{name} lot: opóźnienie"
+        "name": "Opóźnienie"
       },
       "flight_progress": {
-        "name": "{name} lot: postęp"
+        "name": "Postęp"
       },
       "flight_terminal": {
-        "name": "{name} lot: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} lot: bramka"
+        "name": "Bramka"
       },
       "flight_baggage_belt": {
-        "name": "{name} lot: taśma bagażowa"
+        "name": "Taśma bagażowa"
       },
       "flight_status": {
-        "name": "{name} lot: status",
+        "name": "Status",
         "state": {
           "scheduled": "Zaplanowany",
           "left_gate": "Opuścił bramkę",

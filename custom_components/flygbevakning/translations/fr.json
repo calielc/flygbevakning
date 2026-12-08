@@ -138,48 +138,48 @@
       }
     }
   },
+  "device": {
+    "traveler": {
+      "name": "{name} vol"
+    }
+  },
   "entity": {
-    "device_tracker": {
-      "traveler_flight": {
-        "name": "{name} vol"
-      }
-    },
     "sensor": {
       "next_flight": {
         "name": "Prochain vol"
       },
       "current_flight": {
-        "name": "{name} vol en cours"
+        "name": "Numéro de vol"
       },
       "flight_origin": {
-        "name": "{name} vol: origine"
+        "name": "Origine"
       },
       "flight_destination": {
-        "name": "{name} vol: destination"
+        "name": "Destination"
       },
       "flight_departure": {
-        "name": "{name} vol: départ"
+        "name": "Départ"
       },
       "flight_arrival": {
-        "name": "{name} vol: arrivée"
+        "name": "Arrivée"
       },
       "flight_delay": {
-        "name": "{name} vol: retard"
+        "name": "Retard"
       },
       "flight_progress": {
-        "name": "{name} vol: progression"
+        "name": "Progression"
       },
       "flight_terminal": {
-        "name": "{name} vol: terminal"
+        "name": "Terminal"
       },
       "flight_gate": {
-        "name": "{name} vol: porte"
+        "name": "Porte"
       },
       "flight_baggage_belt": {
-        "name": "{name} vol: tapis à bagages"
+        "name": "Tapis à bagages"
       },
       "flight_status": {
-        "name": "{name} vol: statut",
+        "name": "Statut",
         "state": {
           "scheduled": "Prévu",
           "left_gate": "Parti de la porte",
