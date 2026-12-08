@@ -150,6 +150,44 @@
       },
       "current_flight": {
         "name": "{name} huidige vlucht"
+      },
+      "flight_origin": {
+        "name": "{name} vlucht: vertrekplaats"
+      },
+      "flight_destination": {
+        "name": "{name} vlucht: bestemming"
+      },
+      "flight_departure": {
+        "name": "{name} vlucht: vertrek"
+      },
+      "flight_arrival": {
+        "name": "{name} vlucht: aankomst"
+      },
+      "flight_delay": {
+        "name": "{name} vlucht: vertraging"
+      },
+      "flight_progress": {
+        "name": "{name} vlucht: voortgang"
+      },
+      "flight_terminal": {
+        "name": "{name} vlucht: terminal"
+      },
+      "flight_gate": {
+        "name": "{name} vlucht: gate"
+      },
+      "flight_baggage_belt": {
+        "name": "{name} vlucht: bagageband"
+      },
+      "flight_status": {
+        "name": "{name} vlucht: status",
+        "state": {
+          "scheduled": "Gepland",
+          "left_gate": "Gate verlaten",
+          "in_air": "In de lucht",
+          "landed": "Geland",
+          "arrived": "Aan de gate",
+          "cancelled": "Geannuleerd"
+        }
       }
     }
   },

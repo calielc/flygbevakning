@@ -2,25 +2,41 @@
 
 from __future__ import annotations
 
-import datetime as dt
-
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import PERCENTAGE, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_TRAVELERS, DOMAIN, SIGNAL, WATCH_AFTER, WATCH_BEFORE
+from .const import CONF_TRAVELERS, DOMAIN, SIGNAL
+from .current import STATUSES, current_flight, values
 
-# A long flight from home is still under way after WATCH_AFTER.
-GIVE_UP = {"arrivals": WATCH_AFTER, "departures": dt.timedelta(hours=18)}
+TRAVELER_SENSORS = (
+    SensorEntityDescription(key="status", icon="mdi:airplane-marker", device_class=SensorDeviceClass.ENUM,
+                            options=STATUSES),
+    SensorEntityDescription(key="origin", icon="mdi:airplane-takeoff"),
+    SensorEntityDescription(key="destination", icon="mdi:airplane-landing"),
+    SensorEntityDescription(key="departure", device_class=SensorDeviceClass.TIMESTAMP),
+    SensorEntityDescription(key="arrival", device_class=SensorDeviceClass.TIMESTAMP),
+    SensorEntityDescription(key="delay", icon="mdi:clock-alert-outline", device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.MINUTES),
+    SensorEntityDescription(key="progress", icon="mdi:progress-helper", native_unit_of_measurement=PERCENTAGE),
+    SensorEntityDescription(key="terminal", icon="mdi:office-building"),
+    SensorEntityDescription(key="gate", icon="mdi:gate"),
+    SensorEntityDescription(key="baggage_belt", icon="mdi:bag-suitcase"),
+)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     watcher = entry.runtime_data
     travelers = watcher.conf.get(CONF_TRAVELERS) or []
-    async_add_entities([NextFlight(watcher), *(CurrentFlight(watcher, name) for name in travelers)])
+    async_add_entities([
+        NextFlight(watcher),
+        *(CurrentFlight(watcher, name) for name in travelers),
+        *(TravelerSensor(watcher, name, d) for name in travelers for d in TRAVELER_SENSORS),
+    ])
 
 
 class NextFlight(SensorEntity):
@@ -78,7 +94,7 @@ class NextFlight(SensorEntity):
 
 
 class CurrentFlight(SensorEntity):
-    """The flight number a traveler is on, from a day before the flight until it arrives."""
+    """The flight number a traveler is on, from a day before the flight until shortly after landing."""
 
     _attr_should_poll = False
     _attr_has_entity_name = True
@@ -100,19 +116,7 @@ class CurrentFlight(SensorEntity):
 
     @property
     def _f(self):
-        now = dt_util.now()
-        mine = []
-        for f in self.watcher.flights.values():
-            sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
-            if not sched or self.traveler not in self.watcher.travelers_of(f):
-                continue
-            done = "arrived_gate" if f["typ"] == "arrivals" else "landed"
-            if done in (f.get("fr24_handelser") or []):
-                continue
-            if sched - WATCH_BEFORE <= now <= sched + GIVE_UP[f["typ"]]:
-                mine.append((sched, f))
-        # With a connection, the earliest unfinished leg.
-        return min(mine, key=lambda x: x[0])[1] if mine else None
+        return current_flight(self.watcher, self.traveler)
 
     @property
     def native_value(self):
@@ -124,16 +128,24 @@ class CurrentFlight(SensorEntity):
         f = self._f
         if not f:
             return {}
-        s = f.get("senast") or {}
-        return {
-            "type": "departure" if f["typ"] == "departures" else "arrival",
-            "from": f["fran"],
-            "to": f["till"],
-            "scheduled": f["planerad_lokal"],
-            "estimated": s.get("beraknad"),
-            "actual": s.get("faktisk"),
-            "status": s.get("status"),
-            "terminal": s.get("terminal"),
-            "gate": s.get("gate"),
-            "baggage_belt": s.get("bagageband"),
-        }
+        return {"type": "departure" if f["typ"] == "departures" else "arrival", **values(self.watcher, f)}
+
+
+class TravelerSensor(CurrentFlight):
+    """One value of the current flight, for use in automations and dashboards."""
+
+    def __init__(self, watcher, traveler: str, description: SensorEntityDescription) -> None:
+        super().__init__(watcher, traveler)
+        self.entity_description = description
+        self._attr_icon = description.icon
+        self._attr_translation_key = f"flight_{description.key}"
+        self._attr_unique_id = f"{DOMAIN}_{description.key}_{traveler.casefold()}"
+
+    @property
+    def native_value(self):
+        f = self._f
+        return values(self.watcher, f)[self.entity_description.key] if f else None
+
+    @property
+    def extra_state_attributes(self):
+        return None

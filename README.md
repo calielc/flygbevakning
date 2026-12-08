@@ -30,7 +30,9 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
   - the event log;
   - the booking it came from. The booking is stored privately and only admins can see it.
 - **Sensor:** `sensor.flygbevakning_nasta_flyg` holds the next flight, with its details as attributes.
-- **Current flight:** one sensor per traveler with the flight number, from a day before the flight until it arrives.
+- **Current flight:** per traveler, from a day before the flight until 45 minutes after landing: the flight number,
+  and separate sensors for status, origin, destination, departure, arrival, delay, progress, terminal, gate and
+  baggage belt.
 - **Device trackers:** one per traveler (needs Flightradar24). It follows the plane from leaving the gate until
   arrival and has no position otherwise. Add it to the person in **Settings → People** to see them on the map.
 - **Live Activity (optional, off by default).** One live notification per flight that updates in place:

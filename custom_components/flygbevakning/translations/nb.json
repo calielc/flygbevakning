@@ -150,6 +150,44 @@
       },
       "current_flight": {
         "name": "{name} gjeldende fly"
+      },
+      "flight_origin": {
+        "name": "{name} fly: fra"
+      },
+      "flight_destination": {
+        "name": "{name} fly: til"
+      },
+      "flight_departure": {
+        "name": "{name} fly: avgang"
+      },
+      "flight_arrival": {
+        "name": "{name} fly: ankomst"
+      },
+      "flight_delay": {
+        "name": "{name} fly: forsinkelse"
+      },
+      "flight_progress": {
+        "name": "{name} fly: fremdrift"
+      },
+      "flight_terminal": {
+        "name": "{name} fly: terminal"
+      },
+      "flight_gate": {
+        "name": "{name} fly: gate"
+      },
+      "flight_baggage_belt": {
+        "name": "{name} fly: bagasjebånd"
+      },
+      "flight_status": {
+        "name": "{name} fly: status",
+        "state": {
+          "scheduled": "Planlagt",
+          "left_gate": "Forlatt gaten",
+          "in_air": "I luften",
+          "landed": "Landet",
+          "arrived": "Ved gaten",
+          "cancelled": "Kansellert"
+        }
       }
     }
   },

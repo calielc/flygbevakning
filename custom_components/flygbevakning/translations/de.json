@@ -150,6 +150,44 @@
       },
       "current_flight": {
         "name": "{name} aktueller Flug"
+      },
+      "flight_origin": {
+        "name": "{name} Flug: Startort"
+      },
+      "flight_destination": {
+        "name": "{name} Flug: Ziel"
+      },
+      "flight_departure": {
+        "name": "{name} Flug: Abflug"
+      },
+      "flight_arrival": {
+        "name": "{name} Flug: Ankunft"
+      },
+      "flight_delay": {
+        "name": "{name} Flug: Verspätung"
+      },
+      "flight_progress": {
+        "name": "{name} Flug: Fortschritt"
+      },
+      "flight_terminal": {
+        "name": "{name} Flug: Terminal"
+      },
+      "flight_gate": {
+        "name": "{name} Flug: Gate"
+      },
+      "flight_baggage_belt": {
+        "name": "{name} Flug: Gepäckband"
+      },
+      "flight_status": {
+        "name": "{name} Flug: Status",
+        "state": {
+          "scheduled": "Geplant",
+          "left_gate": "Gate verlassen",
+          "in_air": "In der Luft",
+          "landed": "Gelandet",
+          "arrived": "Am Gate",
+          "cancelled": "Annulliert"
+        }
       }
     }
   },

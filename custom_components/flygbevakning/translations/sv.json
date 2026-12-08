@@ -150,6 +150,44 @@
       },
       "current_flight": {
         "name": "{name} aktuellt flyg"
+      },
+      "flight_origin": {
+        "name": "{name} flyg: från"
+      },
+      "flight_destination": {
+        "name": "{name} flyg: till"
+      },
+      "flight_departure": {
+        "name": "{name} flyg: avgång"
+      },
+      "flight_arrival": {
+        "name": "{name} flyg: ankomst"
+      },
+      "flight_delay": {
+        "name": "{name} flyg: försening"
+      },
+      "flight_progress": {
+        "name": "{name} flyg: förlopp"
+      },
+      "flight_terminal": {
+        "name": "{name} flyg: terminal"
+      },
+      "flight_gate": {
+        "name": "{name} flyg: gate"
+      },
+      "flight_baggage_belt": {
+        "name": "{name} flyg: bagageband"
+      },
+      "flight_status": {
+        "name": "{name} flyg: status",
+        "state": {
+          "scheduled": "Planerad",
+          "left_gate": "Lämnat gaten",
+          "in_air": "I luften",
+          "landed": "Landat",
+          "arrived": "Vid gaten",
+          "cancelled": "Inställt"
+        }
       }
     }
   },

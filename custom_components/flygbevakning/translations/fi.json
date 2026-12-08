@@ -150,6 +150,44 @@
       },
       "current_flight": {
         "name": "{name} nykyinen lento"
+      },
+      "flight_origin": {
+        "name": "{name} lento: lähtöpaikka"
+      },
+      "flight_destination": {
+        "name": "{name} lento: määränpää"
+      },
+      "flight_departure": {
+        "name": "{name} lento: lähtö"
+      },
+      "flight_arrival": {
+        "name": "{name} lento: saapuminen"
+      },
+      "flight_delay": {
+        "name": "{name} lento: viive"
+      },
+      "flight_progress": {
+        "name": "{name} lento: eteneminen"
+      },
+      "flight_terminal": {
+        "name": "{name} lento: terminaali"
+      },
+      "flight_gate": {
+        "name": "{name} lento: portti"
+      },
+      "flight_baggage_belt": {
+        "name": "{name} lento: matkatavarahihna"
+      },
+      "flight_status": {
+        "name": "{name} lento: tila",
+        "state": {
+          "scheduled": "Aikataulussa",
+          "left_gate": "Lähtenyt portilta",
+          "in_air": "Ilmassa",
+          "landed": "Laskeutunut",
+          "arrived": "Portilla",
+          "cancelled": "Peruttu"
+        }
       }
     }
   },
