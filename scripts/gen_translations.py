@@ -224,6 +224,7 @@ S = {
                      "Lotnisko i kalendarze", "Aeroporto e calendários"),
     "next_flight": ("Next flight", "Nästa flyg", "Neste fly", "Næste fly", "Seuraava lento", "Nächster Flug", "Prochain vol", "Próximo vuelo",
                     "Prossimo volo", "Volgende vlucht", "Następny lot", "Próximo voo"),
+    "traveler_flight": ("{name} flight", "{name} flyg", "{name} fly", "{name} fly", "{name} lento", "{name} Flug", "{name} vol", "{name} vuelo", "{name} volo", "{name} vlucht", "{name} lot", "{name} voo"),
     "svc_refresh": ("Refresh", "Uppdatera", "Oppdater", "Opdater", "Päivitä", "Aktualisieren", "Actualiser", "Actualizar", "Aggiorna", "Verversen",
                     "Odśwież", "Atualizar"),
     "svc_refresh_d": ("Read the calendars and the boards right away.", "Läs kalendrarna och tavlorna direkt.", "Les kalenderne og tavlene med en gang.",
@@ -284,7 +285,8 @@ for i, lang in enumerate(LANGS):
                              **steps}, "error": {"invalid_airport": g["invalid_airport"]}},
         "selector": {"categories": {"options": {c: g[f"cat_{c}"] for c in ("delay", "progress", "gate", "baggage", "reminder", "leave")}},
                      "navigator": {"options": {n: g[f"nav_{n}"] for n in ("apple", "google", "waze")}}},
-        "entity": {"sensor": {"next_flight": {"name": g["next_flight"]}}},
+        "entity": {"device_tracker": {"traveler_flight": {"name": g["traveler_flight"]}},
+                   "sensor": {"next_flight": {"name": g["next_flight"]}}},
         "services": {
             "refresh": {"name": g["svc_refresh"], "description": g["svc_refresh_d"]},
             "parking": {"name": g["svc_park"], "description": g["svc_park_d"],

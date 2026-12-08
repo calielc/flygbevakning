@@ -139,6 +139,11 @@
     }
   },
   "entity": {
+    "device_tracker": {
+      "traveler_flight": {
+        "name": "{name} fly"
+      }
+    },
     "sensor": {
       "next_flight": {
         "name": "Neste fly"

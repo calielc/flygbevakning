@@ -23,7 +23,7 @@ from .const import DEFAULTS, DOMAIN, FR24_EVENTS
 from .watcher import Watcher
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.DEVICE_TRACKER, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

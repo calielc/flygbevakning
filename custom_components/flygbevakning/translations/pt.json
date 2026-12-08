@@ -139,6 +139,11 @@
     }
   },
   "entity": {
+    "device_tracker": {
+      "traveler_flight": {
+        "name": "{name} voo"
+      }
+    },
     "sensor": {
       "next_flight": {
         "name": "Próximo voo"

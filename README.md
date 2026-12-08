@@ -30,6 +30,8 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
   - the event log;
   - the booking it came from. The booking is stored privately and only admins can see it.
 - **Sensor:** `sensor.flygbevakning_nasta_flyg` holds the next flight, with its details as attributes.
+- **Device trackers:** one per traveler (needs Flightradar24). It follows the plane from leaving the gate until
+  arrival and has no position otherwise. Add it to the person in **Settings → People** to see them on the map.
 - **Live Activity (optional, off by default).** One live notification per flight that updates in place:
   - It shows status, the time with any delay, gate, baggage belt, progress in the air and a countdown.
   - On iPhone it appears on the Lock Screen and in the Dynamic Island, and in CarPlay from iOS 26. On Android it is

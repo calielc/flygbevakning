@@ -139,6 +139,11 @@
     }
   },
   "entity": {
+    "device_tracker": {
+      "traveler_flight": {
+        "name": "{name} lot"
+      }
+    },
     "sensor": {
       "next_flight": {
         "name": "Następny lot"
