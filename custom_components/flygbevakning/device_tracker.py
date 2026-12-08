@@ -19,6 +19,11 @@ SAME_FLIGHT = dt.timedelta(hours=12)  # the same number flies every day: the tim
 AT_GATE = dt.timedelta(minutes=30)  # give up this long after landing if "arrived at the gate" never comes
 
 
+def _number(value) -> float | None:
+    """Flightradar24 sends "N/A" for values it does not have."""
+    return value if isinstance(value, (int, float)) else None
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     watcher = entry.runtime_data
     async_add_entities(TravelerTracker(watcher, name) for name in watcher.conf.get(CONF_TRAVELERS) or [])
@@ -70,7 +75,7 @@ class TravelerTracker(TrackerEntity):
             if landed and now - landed > AT_GATE:
                 continue
             # Before leaving the gate the traveler may not even be on board.
-            if "left_gate" in seen or "took_off" in seen or fl.get("time_real_departure") or (fl.get("altitude") or 0) > 0:
+            if "left_gate" in seen or "took_off" in seen or fl.get("time_real_departure") or (_number(fl.get("altitude")) or 0) > 0:
                 return f, fl
         return None
 
@@ -98,6 +103,6 @@ class TravelerTracker(TrackerEntity):
             "flight": f["nummer"],
             "from": f["fran"],
             "to": f["till"],
-            "altitude": fl.get("altitude"),
-            "ground_speed": fl.get("ground_speed"),
+            "altitude": _number(fl.get("altitude")),
+            "ground_speed": _number(fl.get("ground_speed")),
         }
