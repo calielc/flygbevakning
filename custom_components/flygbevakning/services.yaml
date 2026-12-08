@@ -24,3 +24,10 @@ parking:
           min: 0
           max: 60
           unit_of_measurement: min
+clear_current_flight:
+  fields:
+    traveler:
+      required: true
+      example: "Anna"
+      selector:
+        text:

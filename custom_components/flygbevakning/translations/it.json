@@ -196,6 +196,16 @@
       "name": "Aggiorna",
       "description": "Leggi subito calendari e tabelloni."
     },
+    "clear_current_flight": {
+      "name": "Cancella il volo attuale",
+      "description": "Smetti di seguire il volo attuale di un viaggiatore.",
+      "fields": {
+        "traveler": {
+          "name": "Viaggiatore",
+          "description": "Viaggiatore"
+        }
+      }
+    },
     "parking": {
       "name": "Guida e parcheggia",
       "description": "Un viaggiatore guida fino a un parcheggio: collegato ad andata e ritorno. Luogo vuoto lo disattiva.",

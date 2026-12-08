@@ -196,6 +196,16 @@
       "name": "Uppdatera",
       "description": "Läs kalendrarna och tavlorna direkt."
     },
+    "clear_current_flight": {
+      "name": "Rensa aktuellt flyg",
+      "description": "Sluta följa en resenärs aktuella flyg.",
+      "fields": {
+        "traveler": {
+          "name": "Resenär",
+          "description": "Resenär"
+        }
+      }
+    },
     "parking": {
       "name": "Kör själv och parkerar",
       "description": "En resenär kör själv till en parkering: kopplas till avresan och hemresan. Tom plats stänger av.",

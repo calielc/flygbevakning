@@ -13,13 +13,14 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.start import async_at_started
 
-from .const import DEFAULTS, DOMAIN, FR24_EVENTS
+from .const import CONF_TRAVELERS, DEFAULTS, DOMAIN, FR24_EVENTS
+from .current import current_flight
 from .watcher import Watcher
 
 _LOGGER = logging.getLogger(__name__)
@@ -77,6 +78,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.services.async_register(DOMAIN, "parking", _svc_parking, supports_response=SupportsResponse.OPTIONAL)
 
+    async def _svc_clear(call: ServiceCall) -> dict:
+        name = str(call.data.get("traveler") or "").strip()
+        travelers = watcher.conf.get(CONF_TRAVELERS) or []
+        traveler = next((x for x in travelers if x.casefold() == name.casefold()), None)
+        if not traveler:
+            raise ServiceValidationError(f"Unknown traveler: {name!r}. Travelers: {', '.join(travelers)}")
+        f = current_flight(watcher, traveler)
+        if not f:
+            return {"cleared": None}
+        await watcher.clear_flight(f, traveler)
+        return {"cleared": f["nummer"]}
+
+    hass.services.async_register(DOMAIN, "clear_current_flight", _svc_clear, supports_response=SupportsResponse.OPTIONAL)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     from .panel import async_setup_panel  # noqa: PLC0415
@@ -102,5 +117,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         async_remove_panel(hass)
         hass.services.async_remove(DOMAIN, "refresh")
+        hass.services.async_remove(DOMAIN, "clear_current_flight")
         hass.data.get(DOMAIN, {}).pop("watcher", None)
     return ok

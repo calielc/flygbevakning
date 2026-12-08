@@ -242,6 +242,8 @@ S = {
     "state_landed": ("Landed", "Landat", "Landet", "Landet", "Laskeutunut", "Gelandet", "Atterri", "Aterrizado", "Atterrato", "Geland", "Wylądował", "Aterrou"),
     "state_arrived": ("At the gate", "Vid gaten", "Ved gaten", "Ved gaten", "Portilla", "Am Gate", "À la porte", "En la puerta", "Al gate", "Aan de gate", "Przy bramce", "Na porta"),
     "state_cancelled": ("Cancelled", "Inställt", "Kansellert", "Aflyst", "Peruttu", "Annulliert", "Annulé", "Cancelado", "Cancellato", "Geannuleerd", "Odwołany", "Cancelado"),
+    "svc_clear": ("Clear current flight", "Rensa aktuellt flyg", "Fjern gjeldende fly", "Ryd aktuelt fly", "Tyhjennä nykyinen lento", "Aktuellen Flug entfernen", "Effacer le vol en cours", "Borrar el vuelo actual", "Cancella il volo attuale", "Huidige vlucht wissen", "Usuń bieżący lot", "Limpar o voo atual"),
+    "svc_clear_d": ("Stop following a traveler's current flight.", "Sluta följa en resenärs aktuella flyg.", "Slutt å følge en reisendes gjeldende fly.", "Stop med at følge en rejsendes aktuelle fly.", "Lopeta matkustajan nykyisen lennon seuranta.", "Den aktuellen Flug einer Person nicht mehr verfolgen.", "Arrêter de suivre le vol en cours d'un voyageur.", "Dejar de seguir el vuelo actual de un viajero.", "Smetti di seguire il volo attuale di un viaggiatore.", "De huidige vlucht van een reiziger niet meer volgen.", "Przestań śledzić bieżący lot podróżnego.", "Deixar de acompanhar o voo atual de um viajante."),
     "svc_refresh": ("Refresh", "Uppdatera", "Oppdater", "Opdater", "Päivitä", "Aktualisieren", "Actualiser", "Actualizar", "Aggiorna", "Verversen",
                     "Odśwież", "Atualizar"),
     "svc_refresh_d": ("Read the calendars and the boards right away.", "Läs kalendrarna och tavlorna direkt.", "Les kalenderne og tavlene med en gang.",
@@ -311,6 +313,8 @@ for i, lang in enumerate(LANGS):
                                                 "state": {k: g[f"state_{k}"] for k in ("scheduled", "left_gate", "in_air", "landed", "arrived", "cancelled")}}}},
         "services": {
             "refresh": {"name": g["svc_refresh"], "description": g["svc_refresh_d"]},
+            "clear_current_flight": {"name": g["svc_clear"], "description": g["svc_clear_d"],
+                                     "fields": {"traveler": {"name": g["f_traveler"], "description": g["f_traveler"]}}},
             "parking": {"name": g["svc_park"], "description": g["svc_park_d"],
                         "fields": {k: {"name": g[f"f_{v}"], "description": g[f"f_{v}"]} for k, v in (
                             ("traveler", "traveler"), ("place", "place"), ("address", "address"), ("from_date", "from"),

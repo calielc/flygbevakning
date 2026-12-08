@@ -196,6 +196,16 @@
       "name": "Refresh",
       "description": "Read the calendars and the boards right away."
     },
+    "clear_current_flight": {
+      "name": "Clear current flight",
+      "description": "Stop following a traveler's current flight.",
+      "fields": {
+        "traveler": {
+          "name": "Traveler",
+          "description": "Traveler"
+        }
+      }
+    },
     "parking": {
       "name": "Drives and parks",
       "description": "A traveler drives to a car park: linked to their departure and flight home. Empty place turns it off.",

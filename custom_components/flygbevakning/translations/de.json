@@ -196,6 +196,16 @@
       "name": "Aktualisieren",
       "description": "Kalender und Tafeln sofort lesen."
     },
+    "clear_current_flight": {
+      "name": "Aktuellen Flug entfernen",
+      "description": "Den aktuellen Flug einer Person nicht mehr verfolgen.",
+      "fields": {
+        "traveler": {
+          "name": "Reisender",
+          "description": "Reisender"
+        }
+      }
+    },
     "parking": {
       "name": "Fährt selbst und parkt",
       "description": "Ein Reisender fährt selbst zu einem Parkplatz: mit Hin- und Rückflug verknüpft. Leerer Ort schaltet aus.",

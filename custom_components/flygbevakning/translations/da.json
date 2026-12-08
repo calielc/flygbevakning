@@ -196,6 +196,16 @@
       "name": "Opdater",
       "description": "Læs kalenderne og tavlerne med det samme."
     },
+    "clear_current_flight": {
+      "name": "Ryd aktuelt fly",
+      "description": "Stop med at følge en rejsendes aktuelle fly.",
+      "fields": {
+        "traveler": {
+          "name": "Rejsende",
+          "description": "Rejsende"
+        }
+      }
+    },
     "parking": {
       "name": "Kører selv og parkerer",
       "description": "En rejsende kører selv til en parkering: kobles til udrejse og hjemrejse. Tomt sted slår fra.",

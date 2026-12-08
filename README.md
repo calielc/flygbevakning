@@ -30,6 +30,8 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
   - the event log;
   - the booking it came from. The booking is stored privately and only admins can see it.
 - **Sensor:** `sensor.flygbevakning_nasta_flyg` holds the next flight, with its details as attributes.
+- **Action `flygbevakning.clear_current_flight`** (field `traveler`) stops following that person's current flight,
+  for example after a cancellation. Others on the same flight keep it.
 - **One device per traveler** holds their flight sensors and device tracker.
 - **Current flight:** per traveler, from a day before the flight until 45 minutes after landing: the flight number,
   and separate sensors for status, origin, destination, departure, arrival, delay, progress, terminal, gate and

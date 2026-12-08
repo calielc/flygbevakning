@@ -196,6 +196,16 @@
       "name": "Oppdater",
       "description": "Les kalenderne og tavlene med en gang."
     },
+    "clear_current_flight": {
+      "name": "Fjern gjeldende fly",
+      "description": "Slutt å følge en reisendes gjeldende fly.",
+      "fields": {
+        "traveler": {
+          "name": "Reisende",
+          "description": "Reisende"
+        }
+      }
+    },
     "parking": {
       "name": "Kjører selv og parkerer",
       "description": "En reisende kjører selv til en parkering: kobles til avreise og hjemreise. Tomt sted slår av.",

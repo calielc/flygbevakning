@@ -196,6 +196,16 @@
       "name": "Atualizar",
       "description": "Ler já os calendários e os painéis."
     },
+    "clear_current_flight": {
+      "name": "Limpar o voo atual",
+      "description": "Deixar de acompanhar o voo atual de um viajante.",
+      "fields": {
+        "traveler": {
+          "name": "Viajante",
+          "description": "Viajante"
+        }
+      }
+    },
     "parking": {
       "name": "Conduz e estaciona",
       "description": "Um viajante conduz até um estacionamento: ligado à ida e ao regresso. Local vazio desativa.",

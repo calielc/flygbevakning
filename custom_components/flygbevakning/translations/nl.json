@@ -196,6 +196,16 @@
       "name": "Verversen",
       "description": "Lees de agenda's en borden meteen."
     },
+    "clear_current_flight": {
+      "name": "Huidige vlucht wissen",
+      "description": "De huidige vlucht van een reiziger niet meer volgen.",
+      "fields": {
+        "traveler": {
+          "name": "Reiziger",
+          "description": "Reiziger"
+        }
+      }
+    },
     "parking": {
       "name": "Rijdt zelf en parkeert",
       "description": "Een reiziger rijdt zelf naar een parkeerplaats: gekoppeld aan heen- en terugvlucht. Lege plaats zet het uit.",

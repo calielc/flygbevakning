@@ -205,7 +205,7 @@ class Watcher:
             if not sched:
                 continue
             num = f["nummer"]
-            if f.get("fr24_klar") or now > sched + dt.timedelta(hours=8):
+            if f.get("borttagen") or f.get("fr24_klar") or now > sched + dt.timedelta(hours=8):
                 if f.get("fr24") and num in tracked:
                     await self._fr24_set(FR24_REMOVE, num)
                 f["fr24"] = None
@@ -250,7 +250,7 @@ class Watcher:
         now = dt_util.now()
         for f in self.flights.values():
             sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
-            if f["nummer"] != num or not sched or abs(sched - now) > dt.timedelta(hours=20):
+            if f.get("borttagen") or f["nummer"] != num or not sched or abs(sched - now) > dt.timedelta(hours=20):
                 continue
             seen = f.setdefault("fr24_handelser", [])
             if kind_ev in seen:
@@ -557,6 +557,8 @@ class Watcher:
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("Flightradar24 sync failed: %s", err)
         for key, f in list(self.flights.items()):
+            if f.get("borttagen"):
+                continue
             try:
                 await self._poll_one(key, f, now)
             except Exception:  # noqa: BLE001
@@ -835,9 +837,10 @@ class Watcher:
         if not who:
             return []
         parts = {p.strip() for p in re.split(r"\s*(?:,|&|\+|/)\s*", who) if p.strip()}
-        if parts & {self._t("all").casefold(), "all", "alla", "everyone"}:
-            return travelers
-        return [p for p in travelers if p.casefold() in parts]
+        cleared = set(f.get("rensade") or [])
+        if not parts & {self._t("all").casefold(), "all", "alla", "everyone"}:
+            travelers = [p for p in travelers if p.casefold() in parts]
+        return [p for p in travelers if p not in cleared]
 
     def _drivers_in(self, description: str) -> list[str]:
         """Travelers named on a "Picked up by: …" / "Dropped off by: …" line (any language) in the event."""
@@ -891,6 +894,15 @@ class Watcher:
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target, err)
+
+    async def clear_flight(self, f: dict, traveler: str) -> None:
+        """Take a traveler off a flight. With nobody left, the flight is no longer watched. The record is kept,
+        so the next calendar scan does not bring it back."""
+        f["rensade"] = [*(f.get("rensade") or []), traveler]
+        if not self.travelers_of(f):
+            f["borttagen"] = True
+            await self.fr24_sync(dt_util.now())
+        self._save()
 
     async def set_drivers(self, key: str, names: list[str]) -> bool:
         """Change who picks up / drops off (the calendar may be create-only, so it is kept here and wins over the
@@ -1008,7 +1020,7 @@ class Watcher:
         out = []
         for key, f in self.flights.items():
             sched = dt_util.parse_datetime(f.get("planerad_lokal") or "")
-            if sched and sched > now - WATCH_AFTER:
+            if sched and sched > now - WATCH_AFTER and not f.get("borttagen"):
                 out.append({**f, "key": key})
         return sorted(out, key=lambda f: f["planerad_lokal"])
 

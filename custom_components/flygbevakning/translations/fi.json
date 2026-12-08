@@ -196,6 +196,16 @@
       "name": "Päivitä",
       "description": "Lue kalenterit ja taulut heti."
     },
+    "clear_current_flight": {
+      "name": "Tyhjennä nykyinen lento",
+      "description": "Lopeta matkustajan nykyisen lennon seuranta.",
+      "fields": {
+        "traveler": {
+          "name": "Matkustaja",
+          "description": "Matkustaja"
+        }
+      }
+    },
     "parking": {
       "name": "Ajaa itse ja pysäköi",
       "description": "Matkustaja ajaa itse pysäköintiin: liitetään lähtöön ja paluuseen. Tyhjä paikka poistaa.",
