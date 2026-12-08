@@ -140,7 +140,7 @@
   },
   "device": {
     "traveler": {
-      "name": "{name} vlucht"
+      "name": "{name} huidige vlucht"
     }
   },
   "entity": {

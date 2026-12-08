@@ -140,7 +140,7 @@
   },
   "device": {
     "traveler": {
-      "name": "{name} fly"
+      "name": "{name} gjeldende fly"
     }
   },
   "entity": {

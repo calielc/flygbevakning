@@ -224,7 +224,7 @@ S = {
                      "Lotnisko i kalendarze", "Aeroporto e calendários"),
     "next_flight": ("Next flight", "Nästa flyg", "Neste fly", "Næste fly", "Seuraava lento", "Nächster Flug", "Prochain vol", "Próximo vuelo",
                     "Prossimo volo", "Volgende vlucht", "Następny lot", "Próximo voo"),
-    "traveler_flight": ("{name} flight", "{name} flyg", "{name} fly", "{name} fly", "{name} lento", "{name} Flug", "{name} vol", "{name} vuelo", "{name} volo", "{name} vlucht", "{name} lot", "{name} voo"),
+    "traveler_flight": ("{name} current flight", "{name} aktuellt flyg", "{name} gjeldende fly", "{name} aktuelt fly", "{name} nykyinen lento", "{name} aktueller Flug", "{name} vol en cours", "{name} vuelo actual", "{name} volo attuale", "{name} huidige vlucht", "{name} bieżący lot", "{name} voo atual"),
     "current_flight": ("Flight number", "Flygnummer", "Flightnummer", "Flynummer", "Lennon numero", "Flugnummer", "Numéro de vol", "Número de vuelo", "Numero di volo", "Vluchtnummer", "Numer lotu", "Número do voo"),
     "flight_status": ("Status", "Status", "Status", "Status", "Tila", "Status", "Statut", "Estado", "Stato", "Status", "Status", "Estado"),
     "flight_origin": ("Origin", "Från", "Fra", "Fra", "Lähtöpaikka", "Startort", "Origine", "Origen", "Origine", "Vertrekplaats", "Skąd", "Origem"),

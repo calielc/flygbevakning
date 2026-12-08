@@ -140,7 +140,7 @@
   },
   "device": {
     "traveler": {
-      "name": "{name} volo"
+      "name": "{name} volo attuale"
     }
   },
   "entity": {

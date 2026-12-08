@@ -140,7 +140,7 @@
   },
   "device": {
     "traveler": {
-      "name": "{name} lot"
+      "name": "{name} bieżący lot"
     }
   },
   "entity": {
