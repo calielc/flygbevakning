@@ -90,6 +90,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await watcher.clear_flight(f, traveler)
         return {"cleared": f["nummer"]}
 
+    async def _svc_set(call: ServiceCall) -> dict:
+        name = str(call.data.get("traveler") or "").strip()
+        travelers = watcher.conf.get(CONF_TRAVELERS) or []
+        traveler = next((x for x in travelers if x.casefold() == name.casefold()), None)
+        if not traveler:
+            raise ServiceValidationError(f"Unknown traveler: {name!r}. Travelers: {', '.join(travelers)}")
+        try:
+            return await watcher.set_flight(traveler, str(call.data.get("flight") or ""))
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+
+    hass.services.async_register(DOMAIN, "set_current_flight", _svc_set, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "clear_current_flight", _svc_clear, supports_response=SupportsResponse.OPTIONAL)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -118,5 +130,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_remove_panel(hass)
         hass.services.async_remove(DOMAIN, "refresh")
         hass.services.async_remove(DOMAIN, "clear_current_flight")
+        hass.services.async_remove(DOMAIN, "set_current_flight")
         hass.data.get(DOMAIN, {}).pop("watcher", None)
     return ok

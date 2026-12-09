@@ -196,6 +196,20 @@
       "name": "Aktualisieren",
       "description": "Kalender und Tafeln sofort lesen."
     },
+    "set_current_flight": {
+      "name": "Aktuellen Flug festlegen",
+      "description": "Einen Flug über seine Nummer für eine Person ab jetzt verfolgen. Ersetzt den aktuellen Flug.",
+      "fields": {
+        "traveler": {
+          "name": "Reisender",
+          "description": "Reisender"
+        },
+        "flight": {
+          "name": "Flugnummer",
+          "description": "Flugnummer"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Aktuellen Flug entfernen",
       "description": "Den aktuellen Flug einer Person nicht mehr verfolgen.",

@@ -196,6 +196,20 @@
       "name": "Odśwież",
       "description": "Odczytaj kalendarze i tablice od razu."
     },
+    "set_current_flight": {
+      "name": "Ustaw bieżący lot",
+      "description": "Śledź od teraz lot według numeru dla podróżnego. Zastępuje bieżący lot.",
+      "fields": {
+        "traveler": {
+          "name": "Podróżny",
+          "description": "Podróżny"
+        },
+        "flight": {
+          "name": "Numer lotu",
+          "description": "Numer lotu"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Usuń bieżący lot",
       "description": "Przestań śledzić bieżący lot podróżnego.",

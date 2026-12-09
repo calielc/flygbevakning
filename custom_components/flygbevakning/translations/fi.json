@@ -196,6 +196,20 @@
       "name": "Päivitä",
       "description": "Lue kalenterit ja taulut heti."
     },
+    "set_current_flight": {
+      "name": "Aseta nykyinen lento",
+      "description": "Seuraa lentoa numeron perusteella matkustajalle nyt. Korvaa nykyisen lennon.",
+      "fields": {
+        "traveler": {
+          "name": "Matkustaja",
+          "description": "Matkustaja"
+        },
+        "flight": {
+          "name": "Lennon numero",
+          "description": "Lennon numero"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Tyhjennä nykyinen lento",
       "description": "Lopeta matkustajan nykyisen lennon seuranta.",

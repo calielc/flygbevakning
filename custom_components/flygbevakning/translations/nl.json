@@ -196,6 +196,20 @@
       "name": "Verversen",
       "description": "Lees de agenda's en borden meteen."
     },
+    "set_current_flight": {
+      "name": "Huidige vlucht instellen",
+      "description": "Volg vanaf nu een vlucht op nummer voor een reiziger. Vervangt de huidige vlucht.",
+      "fields": {
+        "traveler": {
+          "name": "Reiziger",
+          "description": "Reiziger"
+        },
+        "flight": {
+          "name": "Vluchtnummer",
+          "description": "Vluchtnummer"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Huidige vlucht wissen",
       "description": "De huidige vlucht van een reiziger niet meer volgen.",

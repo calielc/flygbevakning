@@ -196,6 +196,20 @@
       "name": "Actualiser",
       "description": "Lire tout de suite les calendriers et les tableaux."
     },
+    "set_current_flight": {
+      "name": "Définir le vol en cours",
+      "description": "Suivre dès maintenant un vol par son numéro pour un voyageur. Remplace le vol en cours.",
+      "fields": {
+        "traveler": {
+          "name": "Voyageur",
+          "description": "Voyageur"
+        },
+        "flight": {
+          "name": "Numéro de vol",
+          "description": "Numéro de vol"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Effacer le vol en cours",
       "description": "Arrêter de suivre le vol en cours d'un voyageur.",

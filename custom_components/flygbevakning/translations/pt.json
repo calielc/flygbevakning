@@ -196,6 +196,20 @@
       "name": "Atualizar",
       "description": "Ler já os calendários e os painéis."
     },
+    "set_current_flight": {
+      "name": "Definir o voo atual",
+      "description": "Acompanhar agora um voo pelo número para um viajante. Substitui o voo atual.",
+      "fields": {
+        "traveler": {
+          "name": "Viajante",
+          "description": "Viajante"
+        },
+        "flight": {
+          "name": "Número do voo",
+          "description": "Número do voo"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Limpar o voo atual",
       "description": "Deixar de acompanhar o voo atual de um viajante.",

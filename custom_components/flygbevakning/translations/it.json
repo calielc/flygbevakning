@@ -196,6 +196,20 @@
       "name": "Aggiorna",
       "description": "Leggi subito calendari e tabelloni."
     },
+    "set_current_flight": {
+      "name": "Imposta il volo attuale",
+      "description": "Segui da ora un volo con il suo numero per un viaggiatore. Sostituisce il volo attuale.",
+      "fields": {
+        "traveler": {
+          "name": "Viaggiatore",
+          "description": "Viaggiatore"
+        },
+        "flight": {
+          "name": "Numero di volo",
+          "description": "Numero di volo"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Cancella il volo attuale",
       "description": "Smetti di seguire il volo attuale di un viaggiatore.",

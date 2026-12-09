@@ -196,6 +196,20 @@
       "name": "Oppdater",
       "description": "Les kalenderne og tavlene med en gang."
     },
+    "set_current_flight": {
+      "name": "Angi gjeldende fly",
+      "description": "Følg et fly via nummeret for en reisende, fra nå av. Det erstatter gjeldende fly.",
+      "fields": {
+        "traveler": {
+          "name": "Reisende",
+          "description": "Reisende"
+        },
+        "flight": {
+          "name": "Flightnummer",
+          "description": "Flightnummer"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Fjern gjeldende fly",
       "description": "Slutt å følge en reisendes gjeldende fly.",

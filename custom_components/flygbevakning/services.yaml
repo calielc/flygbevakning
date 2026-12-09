@@ -31,3 +31,15 @@ clear_current_flight:
       example: "Anna"
       selector:
         text:
+set_current_flight:
+  fields:
+    traveler:
+      required: true
+      example: "Anna"
+      selector:
+        text:
+    flight:
+      required: true
+      example: "QR168"
+      selector:
+        text:

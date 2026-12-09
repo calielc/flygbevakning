@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 import json
 import logging
@@ -24,7 +25,7 @@ from .const import (
     CONF_LIVE_ACTIVITY, CONF_NAVIGATOR, LIVE_ACTION,
     NOMINATIM, PANEL_PATH, USER_AGENT, CONF_GATE, CONF_HOURS_BEFORE, CONF_NOTIFY_ALL, CONF_OTHER_AIRPORTS,
     CONF_SWEDAVIA, CONF_TRAVELER_NOTIFY, CONF_TRAVELERS, DELAY_NOTIFY_MIN, QUIET_ETA_MIN, DOMAIN, DXB_URL, FR24_ADD, FR24_BEFORE,
-    FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
+    FLIGHT_RE, FR24_EVENTS, FR24_REMOVE, FR24_TRACKED, FRA_URL, HAMAD, KEF_URL, LGW_URL, LTN_URL, MARKER, REMOTE, SAW_URL,
     SIGNAL, STATUS_KEY, SWEDAVIA_AIRPORTS, WATCH_AFTER, WATCH_BEFORE,
 )
 from . import live as live_activity
@@ -894,6 +895,54 @@ class Watcher:
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification to %s failed: %s", target, err)
+
+    async def set_flight(self, traveler: str, number: str) -> dict:
+        """Follow this flight for the traveler from now on, without a calendar event: Flightradar24 finds it by
+        its number. Replaces the traveler's current flight. Returns what was set, or raises ValueError (text)."""
+        number = number.strip().upper().replace(" ", "")
+        if not FLIGHT_RE.match(number):
+            raise ValueError(f"{number!r} is not a flight number like QR168")
+        if not self._fr24_ok():
+            raise ValueError("Flightradar24 is not set up")
+        if not self.fr24_flight(number):
+            await self._fr24_set(FR24_ADD, number)
+            for _ in range(20):
+                if self.fr24_flight(number):
+                    break
+                await asyncio.sleep(1)
+        fl = self.fr24_flight(number)
+        if not fl:
+            raise ValueError(f"Flightradar24 does not know flight {number}")
+        src, dst = fl.get("airport_origin_code_iata"), fl.get("airport_destination_code_iata")
+        kind = "arrivals" if dst == self.home else "departures" if src == self.home else None
+        if not kind:
+            raise ValueError(f"{number} flies {src} → {dst}: only flights to or from {self.home} can be followed")
+        side = "arrival" if kind == "arrivals" else "departure"
+        when = _epoch(fl.get(f"time_scheduled_{side}"))
+        if not when or abs(when - dt_util.utcnow()) > dt.timedelta(hours=36):
+            raise ValueError(f"The next {number} is not within a day and a half")
+        sched = dt_util.as_local(when)
+        key = f"{number}_{sched:%Y-%m-%d}_{kind}"
+        # Replace the traveler's current flight.
+        from .current import current_flight  # noqa: PLC0415 (it imports from here)
+
+        old = current_flight(self, traveler)
+        if old and self._key_of(old) != key:
+            await self.clear_flight(old, traveler)
+        f = self.flights.setdefault(key, {"senast": None, "notiser": []})
+        f.update(nummer=number, fran=src, till=dst, datum=f"{sched:%Y-%m-%d}", typ=kind,
+                 planerad_lokal=sched.isoformat(), titel=f"{traveler}: {number}", kalender=None, andra_lokal=None)
+        f.setdefault("skjuts", [])
+        f.pop("borttagen", None)
+        f["rensade"] = [x for x in f.get("rensade") or [] if x != traveler]
+        f["fr24"] = "tracked"
+        if traveler not in self.travelers_of(f):
+            f["vem"] = " & ".join([*([f["vem"]] if f.get("vem") and f["vem"].casefold() not in ("all", "alla") else []),
+                                   traveler]) if f.get("vem") else traveler
+        self._save()
+        await self.poll()
+        return {"flight": number, "type": "arrival" if kind == "arrivals" else "departure", "from": src, "to": dst,
+                "scheduled": sched.isoformat()}
 
     async def clear_flight(self, f: dict, traveler: str) -> None:
         """Take a traveler off a flight. With nobody left, the flight is no longer watched. The record is kept,

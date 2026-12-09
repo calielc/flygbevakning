@@ -196,6 +196,20 @@
       "name": "Refresh",
       "description": "Read the calendars and the boards right away."
     },
+    "set_current_flight": {
+      "name": "Set current flight",
+      "description": "Follow a flight by its number for a traveler, from now on. It replaces their current flight.",
+      "fields": {
+        "traveler": {
+          "name": "Traveler",
+          "description": "Traveler"
+        },
+        "flight": {
+          "name": "Flight number",
+          "description": "Flight number"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Clear current flight",
       "description": "Stop following a traveler's current flight.",

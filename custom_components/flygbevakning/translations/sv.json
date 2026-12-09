@@ -196,6 +196,20 @@
       "name": "Uppdatera",
       "description": "Läs kalendrarna och tavlorna direkt."
     },
+    "set_current_flight": {
+      "name": "Ange aktuellt flyg",
+      "description": "Följ ett flyg via numret för en resenär, från och med nu. Det ersätter det aktuella flyget.",
+      "fields": {
+        "traveler": {
+          "name": "Resenär",
+          "description": "Resenär"
+        },
+        "flight": {
+          "name": "Flygnummer",
+          "description": "Flygnummer"
+        }
+      }
+    },
     "clear_current_flight": {
       "name": "Rensa aktuellt flyg",
       "description": "Sluta följa en resenärs aktuella flyg.",
