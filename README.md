@@ -32,7 +32,7 @@ Français, Español, Italiano, Nederlands, Polski and Português. Other language
 - **Sensor:** `sensor.flygbevakning_nasta_flyg` holds the next flight, with its details as attributes.
 - **Action `flygbevakning.set_current_flight`** (fields `traveler` and `flight`, for example `QR168`) follows a
   flight by its number from now on, with no calendar event. It needs Flightradar24 and a flight to or from your home
-  airport within a day and a half, and replaces the traveler's current flight.
+  airport within a day and a half, and replaces the traveler's current flight. A calendar event for the same flight does not remove them.
 - **Action `flygbevakning.clear_current_flight`** (field `traveler`) stops following that person's current flight,
   for example after a cancellation. Others on the same flight keep it.
 - **One device per traveler** holds their flight sensors and device tracker.

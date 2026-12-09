@@ -832,16 +832,20 @@ class Watcher:
         self._save()
 
     def travelers_of(self, f: dict) -> list[str]:
-        """Travelers named in the event title prefix ("Anna: …", "Anna & Erik: …", "All: …")."""
+        """Travelers named in the event title prefix ("Anna: …", "Anna & Erik: …", "All: …"), plus those added
+        with the set_current_flight action, minus those cleared. The calendar rewrites the title, so the two kinds
+        are kept apart."""
         travelers = list(self.conf.get(CONF_TRAVELERS) or [])
         who = (f.get("vem") or "").casefold()
-        if not who:
-            return []
-        parts = {p.strip() for p in re.split(r"\s*(?:,|&|\+|/)\s*", who) if p.strip()}
-        cleared = set(f.get("rensade") or [])
-        if not parts & {self._t("all").casefold(), "all", "alla", "everyone"}:
-            travelers = [p for p in travelers if p.casefold() in parts]
-        return [p for p in travelers if p not in cleared]
+        chosen: list[str] = []
+        if who:
+            parts = {p.strip() for p in re.split(r"\s*(?:,|&|\+|/)\s*", who) if p.strip()}
+            if parts & {self._t("all").casefold(), "all", "alla", "everyone"}:
+                chosen = travelers
+            else:
+                chosen = [p for p in travelers if p.casefold() in parts]
+        extra, cleared = f.get("extra") or [], set(f.get("rensade") or [])
+        return [p for p in travelers if (p in chosen or p in extra) and p not in cleared]
 
     def _drivers_in(self, description: str) -> list[str]:
         """Travelers named on a "Picked up by: …" / "Dropped off by: …" line (any language) in the event."""
@@ -936,9 +940,9 @@ class Watcher:
         f.pop("borttagen", None)
         f["rensade"] = [x for x in f.get("rensade") or [] if x != traveler]
         f["fr24"] = "tracked"
-        if traveler not in self.travelers_of(f):
-            f["vem"] = " & ".join([*([f["vem"]] if f.get("vem") and f["vem"].casefold() not in ("all", "alla") else []),
-                                   traveler]) if f.get("vem") else traveler
+        f.setdefault("vem", traveler)
+        if traveler not in f.setdefault("extra", []):
+            f["extra"].append(traveler)
         self._save()
         await self.poll()
         return {"flight": number, "type": "arrival" if kind == "arrivals" else "departure", "from": src, "to": dst,
